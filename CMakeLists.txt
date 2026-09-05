@@ -129,10 +129,6 @@ endif ()
 # Dependencies
 # ---------------------------------------------------------
 
-find_package (OpenSSL REQUIRED Crypto SSL)
-# if we do not have openssl
-#   * on linux, `sudo apt-get install libssl-dev`
-
 if (NOT DEFINED NTL_PREFIX)
     message (FATAL_ERROR "NTL_PREFIX must specify the NTL installation directory")
 endif ()
@@ -165,6 +161,10 @@ set_target_properties (NTL::NTL PROPERTIES
     INTERFACE_INCLUDE_DIRECTORIES "${NTL_INCLUDE_DIR}"
     INTERFACE_LINK_LIBRARIES "${GF2X_LIBRARY}"
 )
+
+find_package (OpenSSL REQUIRED Crypto SSL)
+# if we do not have openssl
+#   * on linux, `sudo apt-get install libssl-dev`
 
 IF (WIN32)
   pkg_check_modules (cryptopp REQUIRED IMPORTED_TARGET cryptopp)

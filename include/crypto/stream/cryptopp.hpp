@@ -99,37 +99,37 @@ namespace crypto::cipher::stream {
     struct XChaCha20 {
         constexpr static const security Security = security::modern;
         initialization_vector<24> IV;
-        XChaCha20_stream stream (const cipher::symmetric_key<32> &key);
+        XChaCha20_stream stream (const symmetric_key<32> &key);
     };
 
     struct XSalsa20 {
         constexpr static const security Security = security::modern;
         initialization_vector<24> IV;
-        XSalsa20_stream stream (const cipher::symmetric_key<32> &key);
+        XSalsa20_stream stream (const symmetric_key<32> &key);
     };
 
     struct Salsa20 {
         constexpr static const security Security = security::modern;
         initialization_vector<8> IV;
-        Salsa20_stream stream (const cipher::symmetric_key<32> &key);
+        Salsa20_stream stream (const symmetric_key<32> &key);
     };
 
     struct HC128 {
         constexpr static const security Security = security::modern;
         initialization_vector<16> IV;
-        HC128_stream stream (const cipher::symmetric_key<32> &key);
+        HC128_stream stream (const symmetric_key<32> &key);
     };
 
     struct HC256 {
         constexpr static const security Security = security::modern;
         initialization_vector<32> IV;
-        HC256_stream stream (const cipher::symmetric_key<32> &key);
+        HC256_stream stream (const symmetric_key<32> &key);
     };
 
     struct Panama {
         constexpr static const security Security = security::modern;
         initialization_vector<32> IV;
-        Panama_stream stream (const cipher::symmetric_key<32> &key);
+        Panama_stream stream (const symmetric_key<32> &key);
     };
 }
 

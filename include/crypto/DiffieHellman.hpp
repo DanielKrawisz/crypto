@@ -216,7 +216,6 @@ namespace crypto {
             "ffffffffffffffffadf85458a2bb4a9aafdc5620273d3cf1d8b9c583ce2d3695"
             "a9e13641146433fbcc939dce249b3ef97d2fe363630c75d8f681b202aec4617a"
             "d3df1ed5d5fd65612433f51f5f066ed0856365553ded1af3b557135e7f57c935"
-
             "984f0c70e0e68b77e2a689daf3efe8721df158a136ade73530acca4f483a797a"
             "bc0ab182b324fb61d108a94bb2c8e3fbb96adab760d7f4681d4f42a3de394df4"
             "ae56ede76372bb190b07a7c8ee0a6d709e02fce1cdf7e2ecc03404cd28342f61"

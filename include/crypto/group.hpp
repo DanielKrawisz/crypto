@@ -31,6 +31,9 @@ namespace crypto {
     template <auto gen, auto order>
     requires math::Group<decltype (gen)> && MultiplicativeNumber<decltype (order)>
     struct multiplicative_group {
+        constexpr static const auto Generator = gen;
+        constexpr static const auto Order = order;
+
         using element = decltype (gen);
         using scalar = math::number::modular<order>;
 
@@ -59,6 +62,9 @@ namespace crypto {
     template <auto gen, auto order>
     requires math::Group<decltype (gen)> && MultiplicativeNumber<decltype (order)>
     struct additive_group {
+        constexpr static const auto Generator = gen;
+        constexpr static const auto Order = order;
+
         using element = decltype (gen);
         using scalar = math::number::modular<order>;
 
