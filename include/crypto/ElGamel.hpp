@@ -97,6 +97,10 @@ namespace crypto {
             }
 
             secret (scalar &&s): scalar {s} {}
+
+            bool operator == (const secret &x) const {
+                return static_cast<const scalar &> (*this) == static_cast<const scalar &> (x);
+            }
         };
     };
 

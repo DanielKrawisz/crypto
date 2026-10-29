@@ -13,18 +13,19 @@
 namespace crypto {
 
     template <class G>
-    concept Group = math::Group<typename G::element> && MultiplicativeNumber<typename G::scalar> && requires (
-        const typename G::element &x,
-        const typename G::element &y,
-        const typename G::scalar &n
-    ) {
-        { G::mul (x, y) } -> Same<typename G::element>;
-        { G::exp (x, n) } -> Same<typename G::element>;
-    } && requires (const typename G::scalar &z) {
-        { G::generate (z) } -> Same<typename G::element>;
-    } && requires (random::source &oo, typename G::scalar &z) {
-        { G::random (oo, z) };
-    };
+    concept Group = math::Group<typename G::element> && MultiplicativeNumber<typename G::scalar> &&
+        requires (
+            const typename G::element &x,
+            const typename G::element &y,
+            const typename G::scalar &n
+        ) {
+            { G::mul (x, y) } -> Same<typename G::element>;
+            { G::exp (x, n) } -> Same<typename G::element>;
+        } && requires (const typename G::scalar &z) {
+            { G::generate (z) } -> Same<typename G::element>;
+        } && requires (random::source &oo, typename G::scalar &z) {
+            { G::random (oo, z) };
+        };
 
     // should be an abelian group but we don't have a concept for that.
     template <auto gen, auto order>
@@ -87,6 +88,9 @@ namespace crypto {
 
     template <typename X>
     concept PrimeField = is_prime_field<X>::value;
+
+    template <auto P, auto gen, auto order> requires PrimeField<math::prime_field<P>>
+    using multiplicative_mod_prime = multiplicative_group<math::prime_field<P> {gen}, order>;
 
     // a standard way of transforming a hash into a scalar.
     namespace NIST {

@@ -142,9 +142,6 @@ namespace crypto {
         auto encrypted = y.encrypt (message);
         auto decrypted = z.decrypt (encrypted);
 
-        std::cout << "encrypt " << message << " to " << encrypted << std::endl;
-        std::cout << "decrypt " << message << " to " << decrypted << std::endl;
-
         EXPECT_TRUE (contains (decrypted, 20));
 
 

@@ -14,17 +14,20 @@ namespace crypto {
     // Thus, the space of keys only covers one prime-order subgroup of
     // the multiplicative group mod P.
     // it is optimal to use a so-called "safe" prime.
-    template <auto gen, auto order> requires PrimeField<decltype (gen)>
-    // TODO we can generalize to elliptic curves, although you should actually use ECDSA if you want to use elliptic curves.
-    struct DSA : multiplicative_group<gen, order> {
+    template <auto P, auto gen, auto order>
+    struct DSA : multiplicative_mod_prime<P, gen, order> {
 
-        using G = multiplicative_group<gen, order>;
+        using G = multiplicative_mod_prime<P, gen, order>;
 
-        struct scalar : math::prime_field<order, decltype (gen.Value)> {
-            using math::prime_field<order, decltype (gen.Value)>::prime_field;
+        struct scalar : math::prime_field<order> {
+            using math::prime_field<order>::prime_field;
 
             template <endian r, size_t size, std::unsigned_integral word>
             scalar (const math::uint<r, size, word> &);
+
+            bool operator == (const scalar &x) const {
+                return static_cast<const math::prime_field<order> &> (*this) == static_cast<const math::prime_field<order> &> (x);
+            }
         };
 
         using element = G::element;
@@ -36,10 +39,14 @@ namespace crypto {
 
         using digest = scalar;
 
+        // TODO should be serializable.
         struct signature {
-            scalar R;
-            scalar S;
+            decltype (order) R;
+            decltype (order) S;
             bool operator == (const signature &x) const;
+            friend std::ostream &operator << (std::ostream &o, const signature &x) {
+                return o << "{R: " << x.R << ", S: " << x.S << "}";
+            }
         };
 
         // sign with a random k
@@ -76,6 +83,10 @@ namespace crypto {
                     if (k.valid ()) return oo;
                 }
             }
+
+            bool operator == (const secret &x) const {
+                return static_cast<const scalar &> (*this) == static_cast<const scalar &> (x);
+            }
         };
 
         static secret generate_key (random::source &oo) {
@@ -85,19 +96,19 @@ namespace crypto {
         }
     };
 
-    template <auto gen, auto order> requires PrimeField<decltype (gen)>
-    DSA<gen, order>::signature DSA<gen, order>::sign (const digest &h, const secret &k, random::source &oo) {
+    template <auto P, auto gen, auto order>
+    DSA<P, gen, order>::signature DSA<P, gen, order>::sign (const digest &h, const secret &k, random::source &oo) {
         return sign (h, k, [&oo] () {
             return generate_key (oo);
         });
     }
 
-    template <auto gen, auto order> requires PrimeField<decltype (gen)>
-    DSA<gen, order>::signature DSA<gen, order>::sign (const digest &h, const secret &z, function<secret ()> f) {
+    template <auto P, auto gen, auto order>
+    DSA<P, gen, order>::signature DSA<P, gen, order>::sign (const digest &h, const secret &z, function<secret ()> f) {
         while (true) {
             auto k = f ();
             if (!k.valid ()) continue;
-            scalar r = scalar (G::exp (gen, k));
+            scalar r = scalar (G::generate (k));
             if (r == 0) continue;
             auto kinv = ~k; // this will always exist
             scalar s = kinv * (h + z * r);
@@ -106,41 +117,40 @@ namespace crypto {
         }
     }
 
-    template <auto gen, auto order> requires PrimeField<decltype (gen)>
-    bool DSA<gen, order>::verify (const signature &x, const digest &h, const pubkey &y) {
+    template <auto P, auto gen, auto order>
+    bool DSA<P, gen, order>::verify (const signature &x, const digest &h, const pubkey &y) {
         if (x.R == 0 || x.R >= order) return false;
         if (x.S == 0 || x.S >= order) return false;
 
-        auto w = ~x.S;
+        auto w = ~scalar (x.S);
         auto u1 = h * w;
-        auto u2 = x.R * w;
-
-        return scalar (G::exp (gen, u1) * G::exp (y, u2)) == x.R;
+        auto u2 = scalar (x.R) * w;
+        return scalar (G::generate (u1) * G::exp (y, u2)) == scalar (x.R);
     }
 
-    template <auto gen, auto order> requires PrimeField<decltype (gen)>
-    bool inline DSA<gen, order>::signature::operator == (const signature &x) const {
+    template <auto P, auto gen, auto order>
+    bool inline DSA<P, gen, order>::signature::operator == (const signature &x) const {
         return R == x.R && S == x.S;
     }
 
 
-    template <auto gen, auto order> requires PrimeField<decltype (gen)>
-    bool inline DSA<gen, order>::pubkey::verify (const signature &x, const digest &h) const {
+    template <auto P, auto gen, auto order>
+    bool inline DSA<P, gen, order>::pubkey::verify (const signature &x, const digest &h) const {
         return DSA::verify (x, h, *this);
     }
 
-    template <auto gen, auto order> requires PrimeField<decltype (gen)>
-    DSA<gen, order>::pubkey inline DSA<gen, order>::secret::to_public () const {
-        return pubkey {multiplicative_group<gen, order>::exp (gen, *this)};
+    template <auto P, auto gen, auto order>
+    DSA<P, gen, order>::pubkey inline DSA<P, gen, order>::secret::to_public () const {
+        return G::generate (*this);
     }
 
-    template <auto gen, auto order> requires PrimeField<decltype (gen)>
-    DSA<gen, order>::signature inline DSA<gen, order>::secret::sign (const digest &h, random::source &oo) const {
+    template <auto P, auto gen, auto order>
+    DSA<P, gen, order>::signature inline DSA<P, gen, order>::secret::sign (const digest &h, random::source &oo) const {
         return DSA::sign (h, *this, oo);
     }
 
-    template <auto gen, auto order> requires PrimeField<decltype (gen)>
-    DSA<gen, order>::signature inline DSA<gen, order>::secret::sign (const digest &h, function<secret ()> f) const {
+    template <auto P, auto gen, auto order>
+    DSA<P, gen, order>::signature inline DSA<P, gen, order>::secret::sign (const digest &h, function<secret ()> f) const {
         return DSA::sign (h, *this, f);
     }
 

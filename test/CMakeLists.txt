@@ -26,7 +26,6 @@ add_executable (
     key_derivation.cpp
 
     # symmetric crypto
-    key_derivation.cpp
     NIST_DRBG.cpp
     secret_share.cpp
 
