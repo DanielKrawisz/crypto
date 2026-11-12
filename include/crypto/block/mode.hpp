@@ -81,7 +81,7 @@ namespace crypto::cipher::block {
  *
  *  use initialize<mode> to initialize a block cipher mode using
  *  arguments to its constructor. ECB takes nothing, CTR takes a
- *  uint<r, size, byte>, and the rest take an initialization vector.
+ *  ubound<r, size, byte>, and the rest take an initialization vector.
  *
 */
     namespace {
@@ -93,7 +93,7 @@ namespace crypto::cipher::block {
 
         template <size_t block_size> state<mode::CFB, block_size> init_CFB (const initialization_vector<block_size> &iv);
 
-        template <size_t block_size, endian r> state<mode::CTR, block_size, r> init_CTR (const math::uint<r, block_size, byte> &iv);
+        template <size_t block_size, endian r> state<mode::CTR, block_size, r> init_CTR (const math::ubound<r, block_size, byte> &iv);
     }
 
     template <mode m, typename ...T> auto inline initialize (T &&...z) {
@@ -306,9 +306,9 @@ namespace crypto::cipher::block {
 
         constexpr static const mode Mode = mode::CTR;
 
-        math::uint<r, block_size, byte> Count;
+        math::ubound<r, block_size, byte> Count;
 
-        state (const math::uint<r, block_size, byte> &iv) : streamable_base<block_size> {iv}, Count {iv} {}
+        state (const math::ubound<r, block_size, byte> &iv) : streamable_base<block_size> {iv}, Count {iv} {}
 
         // both operations are the same.
         byte crypt (byte b) {
@@ -800,7 +800,7 @@ namespace crypto::cipher::block {
             return state<mode::CBC, block_size> {iv};
         }
 
-        template <size_t block_size, endian r> state<mode::CTR, block_size, r> inline init_CTR (const math::uint<r, block_size, byte> &iv) {
+        template <size_t block_size, endian r> state<mode::CTR, block_size, r> inline init_CTR (const math::ubound<r, block_size, byte> &iv) {
             return state<mode::CTR, block_size, r> {iv};
         }
     }

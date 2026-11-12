@@ -108,6 +108,10 @@ target_include_directories (
   $<INSTALL_INTERFACE:include>
 )
 
+target_include_directories (asymmetric INTERFACE
+    "${NTL_PREFIX}/include"
+)
+
 target_link_libraries (
   asymmetric
 

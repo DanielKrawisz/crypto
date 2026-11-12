@@ -19,16 +19,7 @@ namespace crypto {
 
         using G = multiplicative_mod_prime<P, gen, order>;
 
-        struct scalar : math::prime_field<order> {
-            using math::prime_field<order>::prime_field;
-
-            template <endian r, size_t size, std::unsigned_integral word>
-            scalar (const math::uint<r, size, word> &);
-
-            bool operator == (const scalar &x) const {
-                return static_cast<const math::prime_field<order> &> (*this) == static_cast<const math::prime_field<order> &> (x);
-            }
-        };
+        using scalar = math::prime_field<order>;
 
         using element = G::element;
 
@@ -87,6 +78,8 @@ namespace crypto {
             bool operator == (const secret &x) const {
                 return static_cast<const scalar &> (*this) == static_cast<const scalar &> (x);
             }
+
+
         };
 
         static secret generate_key (random::source &oo) {

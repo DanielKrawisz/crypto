@@ -89,7 +89,9 @@ namespace crypto {
                     input_writer << previous << info << counter;
                 }
 
-                previous = HMAC<H> (prk, input);
+                auto dig = HMAC<H> (prk, input);
+                previous.resize (H::DigestSize);
+                std::copy (dig.begin (), dig.end (), previous.begin ());
 
                 std::size_t n = std::min (
                     H::DigestSize,

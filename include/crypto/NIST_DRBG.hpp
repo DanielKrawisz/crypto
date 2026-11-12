@@ -152,7 +152,7 @@ namespace crypto::NIST {
 
     // Hash_DRBG derivation function.
     template <hash::Engine H, uint32_big bits>
-    static math::uint_big<size_t (bits / 8), byte> Hash_df (byte_slice);
+    static math::ubound_big<size_t (bits / 8), byte> Hash_df (byte_slice);
 
     // allowed hash engines are SHA1, SHA2-224, SHA2-256, SHA2-384, and SHA2-512
     template <hash::Engine H> struct Hash_DRBG : NIST_DRBG<H> {
@@ -206,7 +206,7 @@ namespace crypto::NIST {
     struct CTR_base : NIST_DRBG<C, key_size> {
         constexpr const static size_t SeedLength = C::BlockSize + (Same<C, cipher::block::TDEA3> ? 21 : key_size);
 
-        math::uint<r, C::BlockSize, byte> V;
+        math::ubound<r, C::BlockSize, byte> V;
         cipher::symmetric_key<key_size> Key;
         uint32 ReseedCounter;
 
@@ -398,7 +398,7 @@ namespace crypto::NIST {
 
     template <hash::Engine H>
     struct Hash_DRBG<H>::Hash : data::writer<byte> {
-        using digest = math::uint_big<Length, byte>;
+        using digest = math::ubound_big<Length, byte>;
         Hash (digest &d): Digest {d} {}
 
         void write (const byte *b, size_t size) final override {
@@ -504,9 +504,9 @@ namespace crypto::NIST {
     }
 
     template <hash::Engine H, uint32_big bits>
-    math::uint_big<size_t (bits / 8), byte> Hash_df (byte_slice b) {
+    math::ubound_big<size_t (bits / 8), byte> Hash_df (byte_slice b) {
         constexpr static const size_t length = size_t (bits / 8);
-        math::uint_big<length, byte> result;
+        math::ubound_big<length, byte> result;
         iterator_writer w {result.begin (), result.end ()};
 
         byte counter {1};

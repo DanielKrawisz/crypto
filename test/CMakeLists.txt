@@ -29,13 +29,13 @@ add_executable (
     NIST_DRBG.cpp
     secret_share.cpp
 
-    elliptic_curve.cpp
-
     DiffieHellman.cpp
     RSA.cpp
     DSA.cpp
     Rabin.cpp
     ElGamel.cpp
+
+    elliptic_curve.cpp
 )
 
 target_link_libraries (unit_tests PRIVATE asymmetric Data::numbers gtest_main gmock)

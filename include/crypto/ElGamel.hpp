@@ -101,6 +101,11 @@ namespace crypto {
             bool operator == (const secret &x) const {
                 return static_cast<const scalar &> (*this) == static_cast<const scalar &> (x);
             }
+
+            template <ImplicitlyConvertible<scalar> M>
+            bool operator == (const M &x) const {
+                return static_cast<const scalar &> (*this) == scalar (x);
+            }
         };
     };
 

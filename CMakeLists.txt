@@ -133,9 +133,38 @@ find_package (OpenSSL REQUIRED Crypto SSL)
 # if we do not have openssl
 #   * on linux, `sudo apt-get install libssl-dev`
 
-find_package (PkgConfig REQUIRED)
-# If we do not have PkgConfig
-#   * on linux, `sudo apt-get install pkg-config`
+if (NOT DEFINED NTL_PREFIX)
+    message (FATAL_ERROR "NTL_PREFIX must specify the NTL installation directory")
+endif ()
+
+find_path (NTL_INCLUDE_DIR
+    NAMES NTL/ZZ.h
+    PATHS "${NTL_PREFIX}/include"
+    NO_DEFAULT_PATH
+    REQUIRED
+)
+
+find_library (NTL_LIBRARY
+    NAMES ntl
+    PATHS "${NTL_PREFIX}/lib" "${NTL_PREFIX}/lib64"
+    NO_DEFAULT_PATH
+    REQUIRED
+)
+
+find_library (GF2X_LIBRARY
+    NAMES gf2x
+    PATHS "${NTL_PREFIX}/lib" "${NTL_PREFIX}/lib64"
+    NO_DEFAULT_PATH
+    REQUIRED
+)
+
+add_library (NTL::NTL UNKNOWN IMPORTED)
+
+set_target_properties (NTL::NTL PROPERTIES
+    IMPORTED_LOCATION "${NTL_LIBRARY}"
+    INTERFACE_INCLUDE_DIRECTORIES "${NTL_INCLUDE_DIR}"
+    INTERFACE_LINK_LIBRARIES "${GF2X_LIBRARY}"
+)
 
 IF (WIN32)
   pkg_check_modules (cryptopp REQUIRED IMPORTED_TARGET cryptopp)
@@ -149,8 +178,6 @@ cmake_policy (SET CMP0135 NEW)
 
 FetchContent_Declare (ctre URL https://github.com/hanickadot/compile-time-regular-expressions/archive/refs/tags/v3.10.0.zip)
 FetchContent_MakeAvailable (ctre)
-
-pkg_check_modules(NTL REQUIRED IMPORTED_TARGET ntl)
 
 find_package (data CONFIG REQUIRED)
 

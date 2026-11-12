@@ -46,7 +46,7 @@ namespace crypto {
             const element &x,
             const scalar &n
         ) {
-            return math::binary_accumulate_pow (x, n.Value);
+            return data::pow (x, n.Value);
         }
 
         static constexpr element generate (
@@ -70,7 +70,7 @@ namespace crypto {
             const element &x,
             const scalar &n
         ) {
-            return math::binary_accumulate_times (x, n.Value);
+            return data::times (x, n.Value);
         }
 
         static constexpr element generate (
@@ -96,7 +96,7 @@ namespace crypto {
     namespace NIST {
 
         template <auto order, endian r, size_t s, std::unsigned_integral w>
-        math::number::modular<order> bits_to_scalar (const math::uint<r, s, w> &);
+        math::number::modular<order> bits_to_scalar (const math::ubound<r, s, w> &);
     }
 
     // RFC 9380
