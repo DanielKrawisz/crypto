@@ -2,8 +2,7 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
-#ifndef CRYPTO_BLOCK_CIPHER
-#define CRYPTO_BLOCK_CIPHER
+#pragma once
 
 #include <data/bytes.hpp>
 
@@ -195,6 +194,4 @@ namespace crypto::cipher::block {
     }
 
 }
-
-#endif
 

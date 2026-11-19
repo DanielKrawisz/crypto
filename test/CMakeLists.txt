@@ -26,14 +26,15 @@ add_executable (
     key_derivation.cpp
 
     # symmetric crypto
+    symmetric_crypto.cpp
     NIST_DRBG.cpp
     secret_share.cpp
 
     DiffieHellman.cpp
     RSA.cpp
-    DSA.cpp
     Rabin.cpp
     ElGamel.cpp
+    DSA.cpp
 
     elliptic_curve.cpp
 )

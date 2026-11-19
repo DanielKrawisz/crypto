@@ -10,6 +10,9 @@
 
 #include <crypto/hash.hpp>
 #include <crypto/block.hpp>
+#include <crypto/block/cipher.hpp>
+#include <crypto/block/mode.hpp>
+#include <crypto/hash/RIPEMD.hpp>
 #include <crypto/MAC/NIST.hpp>
 #include <crypto/stream/cryptopp.hpp>
 #include <crypto/block/cryptopp.hpp>
@@ -26,7 +29,7 @@ namespace crypto {
 
     template <size_t size> cipher::symmetric_key<size> read_key (const std::string &x) {
         cipher::symmetric_key<size> k;
-        boost::algorithm::unhex (x.begin (), x.end (), k.begin ());
+        encoding::hex::decode (x.begin (), x.end (), k.begin ());
         return k;
     }
 
@@ -84,15 +87,15 @@ namespace crypto {
     TEST (MAC, HMAC) {
 
         // test that the mac is different when a message is altered for various parameters.
-        test_MACs<MAC::writer<MAC::HMAC<hash::SHA1>>> {MACMessage, MACAltered};
+        test_MACs<MAC::writer<MAC::HMAC<hash::SHA1>>>       {MACMessage, MACAltered};
         test_MACs<MAC::writer<MAC::HMAC<hash::RIPEMD<16>>>> {MACMessage, MACAltered};
         test_MACs<MAC::writer<MAC::HMAC<hash::RIPEMD<20>>>> {MACMessage, MACAltered};
         test_MACs<MAC::writer<MAC::HMAC<hash::RIPEMD<32>>>> {MACMessage, MACAltered};
         test_MACs<MAC::writer<MAC::HMAC<hash::RIPEMD<40>>>> {MACMessage, MACAltered};
-        test_MACs<MAC::writer<MAC::HMAC<hash::SHA2<28>>>> {MACMessage, MACAltered};
-        test_MACs<MAC::writer<MAC::HMAC<hash::SHA2<32>>>> {MACMessage, MACAltered};
-        test_MACs<MAC::writer<MAC::HMAC<hash::SHA2<48>>>> {MACMessage, MACAltered};
-        test_MACs<MAC::writer<MAC::HMAC<hash::SHA2<64>>>> {MACMessage, MACAltered};
+        test_MACs<MAC::writer<MAC::HMAC<hash::SHA2<28>>>>   {MACMessage, MACAltered};
+        test_MACs<MAC::writer<MAC::HMAC<hash::SHA2<32>>>>   {MACMessage, MACAltered};
+        test_MACs<MAC::writer<MAC::HMAC<hash::SHA2<48>>>>   {MACMessage, MACAltered};
+        test_MACs<MAC::writer<MAC::HMAC<hash::SHA2<64>>>>   {MACMessage, MACAltered};
 
         HMAC_test_case<hash::SHA1, 20> (bytes (20, 0x0b), "Hi There",
             hash::digest<20> {"b617318655057264e28bc0b6fb378c8ef146be00"});
@@ -320,8 +323,8 @@ namespace crypto::cipher::block {
         decrypt (block_cipher<Cipher, mode::CFB> {iv}, key, msg);
         encrypt (block_cipher<Cipher, mode::OFB> {iv}, key, msg);
         decrypt (block_cipher<Cipher, mode::OFB> {iv}, key, msg);
-        encrypt (block_cipher<Cipher, mode::CTR, endian::little> {math::uint_little<Cipher::BlockSize, byte> {iv}}, key, msg);
-        decrypt (block_cipher<Cipher, mode::CTR, endian::little> {math::uint_little<Cipher::BlockSize, byte> {iv}}, key, msg);
+        encrypt (block_cipher<Cipher, mode::CTR, endian::little> {math::ubound_little<Cipher::BlockSize, byte> {iv}}, key, msg);
+        decrypt (block_cipher<Cipher, mode::CTR, endian::little> {math::ubound_little<Cipher::BlockSize, byte> {iv}}, key, msg);
     };
 
     static_assert (TestEncryptable<DES, 8>);
@@ -418,7 +421,7 @@ namespace crypto::cipher::block {
     template <typename alg, size_t key_size> struct block_test_case<alg, mode::CTR, key_size> {
         block_test_case (string key, string IV, string plaintext, string ciphertext) {
             test_block_cipher<alg, state<mode::CTR, alg::BlockSize, endian::big>, block_cipher<alg, mode::CTR, endian::big>, key_size>
-                (key, plaintext, ciphertext, math::uint_big<16, byte> {byte_array<16> {encoding::hex::fixed<16> (IV)}});
+                (key, plaintext, ciphertext, math::ubound_big<16, byte> {byte_array<16> {encoding::hex::fixed<16> (IV)}});
         }
     };
 
@@ -770,10 +773,10 @@ namespace crypto::cipher::block {
         };
     };
 
-    template <typename cipher, padding_scheme padding, endian::order r>
+    template <typename cipher, padding_scheme padding, endian r>
     struct initialize_algorithm<cipher, padding, block_mode<mode::CTR, r>> {
         block_cipher<cipher, mode::CTR, r> operator () (const byte_array<32> &IV) {
-            math::uint<r, cipher::BlockSize, byte> iv;
+            math::ubound<r, cipher::BlockSize, byte> iv;
             std::copy (IV.begin (), IV.begin () + cipher::BlockSize, iv.begin ());
             return block_cipher<cipher, mode::CTR, r> {iv, padding};
         };

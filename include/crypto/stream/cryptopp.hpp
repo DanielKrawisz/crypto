@@ -2,8 +2,7 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
-#ifndef CRYPTO_STREAM_CRYPTOPP
-#define CRYPTO_STREAM_CRYPTOPP
+#pragma once
 
 #include <cryptopp/cryptlib.h>
 #include <cryptopp/secblock.h>
@@ -14,7 +13,7 @@
 #include <cryptopp/hc256.h>
 #include <cryptopp/panama.h>
 
-#include <cryptopp/arc4.h>
+//#include <cryptopp/arc4.h>
 #include <cryptopp/seal.h>
 #include <cryptopp/wake.h>
 
@@ -217,5 +216,3 @@ namespace crypto {
     }
 
 }
-
-#endif

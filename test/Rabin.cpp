@@ -102,15 +102,14 @@ namespace crypto {
     }
 
     using rabin_test_cases = ::testing::Types<
-        //Rabin<uint32, 12>, Rabin<uint32, 13>, Rabin<uint32, 15>,
         Rabin<uint32, 16>, Rabin<uint32, 17>, Rabin<uint32, 18>,
         //Rabin<int32, 16>, Rabin<int32, 17>, Rabin<int32, 18>,
         Rabin<uint64, 16>, Rabin<uint64, 17>, Rabin<uint64, 18>,
         //Rabin<int64, 16>, Rabin<int64, 17>, Rabin<int64, 18>,
         Rabin<uint160, 16>, Rabin<uint160, 17>, Rabin<uint160, 18>,
-        //Rabin<int160, 16>, Rabin<int160, 17>, Rabin<int160, 18>,
+        Rabin<int160, 16>, Rabin<int160, 17>, Rabin<int160, 18>,
         Rabin<uint256, 16>, Rabin<uint256, 17>, Rabin<uint256, 18>,
-        //Rabin<int256, 16>, Rabin<int256, 17>, Rabin<int256, 18>,
+        Rabin<int256, 16>, Rabin<int256, 17>, Rabin<int256, 18>,
         Rabin<N, 16>, Rabin<N, 17>, Rabin<N, 18>/*,
         Rabin<Z, 16>, Rabin<Z, 17>, Rabin<Z, 18>*/>;
 

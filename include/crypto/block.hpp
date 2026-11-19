@@ -2,8 +2,7 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
-#ifndef CRYPTO_BLOCK
-#define CRYPTO_BLOCK
+#pragma once
 
 #include <data/tools/lazy_writer.hpp>
 
@@ -209,5 +208,3 @@ namespace crypto {
             cipher::block::remove_padding (p, Cipher::BlockSize, plaintext);
     }
 }
-
-#endif

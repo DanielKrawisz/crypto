@@ -83,10 +83,10 @@ namespace crypto {
         //test_RSA<Z, 22> (r, 5, 6);
         test_RSA<N, 23> (r, 5, 6);
         //test_RSA<Z_bytes_big, 24> (r, 5, 6);
-        //test_RSA<N_bytes_big, 25> (r, 5, 6);
+        test_RSA<N_bytes_big, 25> (r, 5, 6);
 
         // TODO This is too slow. We need to make it faster before we can actually run this test.
-        // test_RSA<Z_bytes_BC_little, 21> (r, 5, 6);
+        //test_RSA<Z_bytes_BC_little, 21> (r, 5, 6);
     }
 
 }

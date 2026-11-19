@@ -4,11 +4,6 @@
 
 #pragma once
 
-// We use weak functions such as SHA1 and MD5.
-// These functions are still in widespread use
-// as regular hash functions.
-#define CRYPTOPP_ENABLE_NAMESPACE_WEAK 1
-
 #include "cryptopp/cryptlib.h"
 #include "cryptopp/ripemd.h"
 #include <sv/crypto/ripemd160.h>
