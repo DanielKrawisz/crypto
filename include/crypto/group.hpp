@@ -8,6 +8,7 @@
 #include <data/math/group.hpp>
 #include <data/math/number/random.hpp>
 #include <data/math.hpp>
+//#include <crypto/pow_mod.hpp>
 #include <crypto/random.hpp>
 
 namespace crypto {

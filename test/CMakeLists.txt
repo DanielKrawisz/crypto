@@ -31,8 +31,6 @@ add_executable (
     secret_share.cpp
 
     DiffieHellman.cpp
-    RSA.cpp
-    Rabin.cpp
     ElGamel.cpp
     DSA.cpp
 
