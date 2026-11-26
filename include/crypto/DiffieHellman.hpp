@@ -4,7 +4,7 @@
 
 #pragma once
 
-#include <crypto/group.hpp>
+#include <data/crypto/DiffieHellman.hpp>
 
 // A Diffie-Hellman group allows two parties to establish a shared secret
 // over a public channel, using private values that remain secret.
@@ -35,24 +35,8 @@
 // are validated before being used to derive a shared secret.
 
 namespace crypto {
-
-    template <typename G>
-    concept DiffieHellman =
-    requires (random::source &x) {
-        // generate a random private scalar
-        { G::generate (x) } -> Same<typename G::scalar>;
-    } && requires (
-        const typename G::element &g,
-        const typename G::scalar &x
-    ) {
-        // generate the public key from the private scalar
-        // if g is the generator, or generate the shared secret
-        // from the other party's public key if g is the public key..
-        { G::exp (g, x) } -> Same<typename G::element>;
-    };
-
-    template <Group G>
-    struct Diffie_Hellman : G {};
+    using namespace data::crypto;
+    using namespace data;
 
     // standard primes for prime field diffie helman.
     namespace rfc3526 {

@@ -31,8 +31,6 @@ add_executable (
     secret_share.cpp
 
     DiffieHellman.cpp
-    ElGamel.cpp
-    DSA.cpp
 
     elliptic_curve.cpp
 )
