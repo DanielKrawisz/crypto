@@ -17,11 +17,12 @@ namespace crypto {
         size_t good_bytes = R::MaxStrength / 8;
         size_t bad_bytes = good_bytes - 1;
 
-        EXPECT_THROW ((R {bytes (bad_bytes), byte_slice {}}), NIST::insufficient_entropy);
-        EXPECT_NO_THROW ((R {bytes (good_bytes), byte_slice {}}));
-        R r {bytes (good_bytes), byte_slice {}};
-        EXPECT_THROW (r.reseed (bytes (bad_bytes)), NIST::insufficient_entropy);
-        EXPECT_NO_THROW (r.reseed (bytes (good_bytes)));
+        EXPECT_THROW ((R {bytes (bad_bytes, 0), byte_slice {}}), NIST::insufficient_entropy);
+        EXPECT_NO_THROW ((R {bytes (good_bytes, 0), byte_slice {}}));
+        R r {bytes (good_bytes, 0), byte_slice {}};
+        EXPECT_THROW (r.reseed (bytes (bad_bytes, 0)), NIST::insufficient_entropy);
+        EXPECT_NO_THROW (r.reseed (bytes (good_bytes, 0)));
+
     }
 
     TEST (NIST_DRBG, MaxStrength) {
@@ -84,11 +85,9 @@ namespace crypto {
             DRBG drbg {bytes (EntropyInput), bytes (Nonce), bytes (Personalization)};
 
             bytes returned (Returned);
-            bytes generated;
-            generated.resize (returned.size ());
 
-            drbg.generate (generated.data (), generated.size (), bytes (AdditionalInput1));
-            drbg.generate (generated.data (), generated.size (), bytes (AdditionalInput2));
+            read_bytestring<byte> (&DRBG::generate, drbg, read_size {returned.size ()}, bytes (AdditionalInput1));
+            bytes generated = read_bytestring<byte> (&DRBG::generate, drbg, read_size {returned.size ()}, bytes (AdditionalInput2));
 
             EXPECT_EQ (generated, returned) << "Expected to generate " << returned << " but got " << generated ;
         }
@@ -110,11 +109,9 @@ namespace crypto {
             drbg.reseed (bytes (EntropyReseed), bytes (AdditionalReseed));
 
             bytes returned (Returned);
-            bytes generated;
-            generated.resize (returned.size ());
 
-            drbg.generate (generated.data (), generated.size (), bytes (AdditionalInput1));
-            drbg.generate (generated.data (), generated.size (), bytes (AdditionalInput2));
+            read_bytestring<byte> (&DRBG::generate, drbg, read_size {returned.size ()}, bytes (AdditionalInput1));
+            auto generated = read_bytestring<byte> (&DRBG::generate, drbg, read_size {returned.size ()}, bytes (AdditionalInput2));
 
             EXPECT_EQ (generated, returned) << "Expected to generate " << returned << " but got " << generated ;
         }
@@ -554,11 +551,9 @@ namespace crypto {
             DRBG drbg {bytes {EntropyInput}, bytes (Personalization)};
 
             bytes returned (Returned);
-            bytes generated;
-            generated.resize (returned.size ());
 
-            drbg.generate (generated.data (), generated.size (), bytes (AdditionalInput1));
-            drbg.generate (generated.data (), generated.size (), bytes (AdditionalInput2));
+            read_bytestring<byte> (&DRBG::generate, drbg, read_size {returned.size ()}, bytes (AdditionalInput1));
+            auto generated = read_bytestring<byte> (&DRBG::generate, drbg, read_size {returned.size ()}, bytes (AdditionalInput2));
 
             EXPECT_EQ (generated, returned) << "Expected to generate " << returned << " but got " << generated ;
         }
@@ -581,11 +576,9 @@ namespace crypto {
             drbg.reseed (bytes (EntropyReseed), bytes (AdditionalReseed));
 
             bytes returned (Returned);
-            bytes generated;
-            generated.resize (returned.size ());
 
-            drbg.generate (generated.data (), generated.size (), bytes (AdditionalInput1));
-            drbg.generate (generated.data (), generated.size (), bytes (AdditionalInput2));
+            read_bytestring<byte> (&DRBG::generate, drbg, read_size {returned.size ()}, bytes (AdditionalInput1));
+            auto generated = read_bytestring<byte> (&DRBG::generate, drbg, read_size {returned.size ()}, bytes (AdditionalInput2));
 
             EXPECT_EQ (generated, returned) << "Expected to generate " << returned << " but got " << generated ;
         }

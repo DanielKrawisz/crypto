@@ -37,6 +37,6 @@ namespace crypto::random {
     using default_secure_random = automatic_reseed<NIST::auto_generate_with_additional_entropy<NIST::HMAC_DRBG<hash::SHA2_256>>>;
 
     // NOTE: we do not actually implement this function.
-    source &get ();
+    source &get (size_t min_strength);
 
 }

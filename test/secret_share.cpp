@@ -17,10 +17,9 @@ namespace crypto {
         crypto::NIST::HMAC_DRBG<crypto::hash::SHA2_256> random {bytes (string ("atehulak,rc.TjmleoTHReseSRCjt")), uint32_big {302}, bytes {}};
         
         for (byte total = 1; total <= 5; total++) for (byte threshold = 1; threshold <= total; threshold++) {
-            
-            // generate random share 
-            bytes message (std::uniform_int_distribution<int> (3, 10) (random));
-            random >> message;
+
+            // generate random share of a random size
+            bytes message = read_from_stream<bytes, byte> (random, std::uniform_int_distribution<size_t> (3, 10) (random));
             
             // split share 
             cross<crypto::secret_share> shares = crypto::secret_share_split (random, message, total, threshold);

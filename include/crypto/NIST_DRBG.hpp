@@ -48,17 +48,11 @@ namespace crypto::NIST {
         GenerateEntropy {autogen} {}
 
         void read (byte *b, size_t x) final override {
-            bytes additional;
-            additional.resize (MinEntropyLength);
-            GenerateEntropy >> additional;
-            this->generate (b, x, additional);
+            this->generate (b, x, read_from_stream<bytes, byte> (GenerateEntropy, MinEntropyLength));
         }
 
         void reseed (byte_slice b) final override {
-            bytes additional;
-            additional.resize (MinEntropyLength);
-            GenerateEntropy >> additional;
-            static_cast<drbg *> (this)->reseed (b, additional);
+            static_cast<drbg *> (this)->reseed (b, read_from_stream<bytes, byte> (GenerateEntropy, MinEntropyLength));
         }
     };
 
@@ -586,8 +580,7 @@ namespace crypto::NIST {
         {
 
             size_t remaining = CTR::SeedLength;
-            bytes Temp;
-            Temp.resize (remaining);
+            std::vector<byte> Temp (remaining);
             auto temp = Temp.data ();
 
             uint32_big i = 0;

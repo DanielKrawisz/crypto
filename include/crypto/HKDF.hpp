@@ -2,12 +2,12 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
-#ifndef CRYPTO_HKDF
-#define CRYPTO_HKDF
+#pragma once
 
 #include <crypto/hash.hpp>
 #include <crypto/cipher.hpp>
 #include <crypto/MAC/HMAC.hpp>
+#include <data/tools/lazy_writer.hpp>
 
 namespace crypto {
 
@@ -78,15 +78,15 @@ namespace crypto {
         bytestring<byte> result; {
             lazy_bytes_writer writer {result};
 
-            bytestring<byte> previous;
+            std::vector<byte> previous;
             std::size_t written = 0;
 
             for (byte counter = 1; written < length; ++counter) {
                 bytestring<byte> input;
                 {
                     lazy_bytes_writer input_writer {input};
-
-                    input_writer << previous << info << counter;
+                    input_writer.write (previous.data (), previous.size ());
+                    input_writer << info << counter;
                 }
 
                 auto dig = HMAC<H> (prk, input);
@@ -110,6 +110,4 @@ namespace crypto {
     }
 
 }
-
-#endif
 

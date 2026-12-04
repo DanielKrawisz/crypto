@@ -2,15 +2,17 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
-#ifndef CRYPTO_SECRET_SHARE
-#define CRYPTO_SECRET_SHARE
+#pragma once
 
 #include <crypto/random.hpp>
 
 namespace crypto {
     
     struct secret_share {
+
+        // we shouldn't really need this.
         byte Index;
+
         bytes Data;
     };
     
@@ -19,5 +21,3 @@ namespace crypto {
     bytes secret_share_merge (cross<secret_share>, byte threshold);
     
 }
-
-#endif

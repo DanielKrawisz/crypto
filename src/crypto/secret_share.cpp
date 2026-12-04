@@ -15,23 +15,29 @@ namespace crypto {
         CryptoPP::to_crypto_pp_RNG rng {rand};
         
         ChannelSwitch *channelSwitch = NULL;
-        VectorSource source (b, false, new SecretSharing (rng, threshold, max, channelSwitch = new ChannelSwitch));
+        VectorSource source (b.std_vector (), false, new SecretSharing (rng, threshold, max, channelSwitch = new ChannelSwitch));
         
-        cross<secret_share> shares (max);
+        std::vector<std::vector<byte>> shares (max);
         
         vector_member_ptrs<VectorSink> vectorSinks (max);
         
         for (int i = 0; i < max; i++) {
-            vectorSinks[i].reset (new VectorSink (shares[i].Data));
+            vectorSinks[i].reset (new VectorSink (shares[i]));
 
             std::string channel = WordToString<word32> (i);
-            shares[i].Index = i;
             channelSwitch->AddRoute (channel, *vectorSinks[i], DEFAULT_CHANNEL);
         }
 
         source.PumpAll ();
+
+        std::vector<secret_share> result (max);
+
+        for (int i = 0; i < max; i++) {
+            result[i].Index = i;
+            result[i].Data = bytes (std::move (shares[i]));
+        }
         
-        return shares;
+        return cross<secret_share> (std::move (result));
 
     }
     
@@ -40,7 +46,7 @@ namespace crypto {
         
         if (threshold == 0 || shares.size () < threshold) return {};
         
-        bytes result {};
+        std::vector<byte> result {};
         
         SecretRecovery recovery (threshold, new VectorSink (result));
 
@@ -48,7 +54,7 @@ namespace crypto {
         
         for(int i = 0; i < threshold; i++) {
             
-            sources[i].reset (new VectorSource (shares[i].Data, false));
+            sources[i].reset (new VectorSource (shares[i].Data.std_vector (), false));
             sources[i]->Attach (new ChannelSwitch (recovery, WordToString<word32> (shares[i].Index)));
             
         }
