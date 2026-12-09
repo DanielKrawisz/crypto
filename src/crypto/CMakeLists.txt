@@ -61,7 +61,7 @@ target_link_libraries (
   Data::numbers
   OpenSSL::SSL
   OpenSSL::Crypto
-  PkgConfig::cryptopp
+  CryptoPP::CryptoPP
 
 )
 

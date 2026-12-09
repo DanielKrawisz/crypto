@@ -31,7 +31,6 @@ set (CMAKE_CXX_STANDARD_REQUIRED ON)
 # But that didn't work. These versions of gcc were too unstable.
 # Uncomment the next 3 lines to re-enable modules.
 
-#set (CMAKE_CXX_MODULE_STD ON)
 #set (CMAKE_CXX_SCAN_FOR_MODULES ON)
 #set (CMAKE_CXX_MODULE_STD ON)
 
@@ -126,7 +125,7 @@ if (HAS_CONCEPTS_DEPTH)
 endif ()
 
 # ---------------------------------------------------------
-# Dependencies
+# Dependencies -- NTL
 # ---------------------------------------------------------
 
 if (NOT DEFINED NTL_PREFIX)
@@ -162,16 +161,42 @@ set_target_properties (NTL::NTL PROPERTIES
     INTERFACE_LINK_LIBRARIES "${GF2X_LIBRARY}"
 )
 
-find_package (OpenSSL REQUIRED Crypto SSL)
+# ---------------------------------------------------------
+# Dependencies -- crypto
+# ---------------------------------------------------------
+
+find_package (OpenSSL REQUIRED COMPONENTS Crypto SSL)
 # if we do not have openssl
 #   * on linux, `sudo apt-get install libssl-dev`
 
-IF (WIN32)
-  pkg_check_modules (cryptopp REQUIRED IMPORTED_TARGET cryptopp)
-ELSE ()
-  pkg_check_modules (cryptopp REQUIRED IMPORTED_TARGET libcrypto++)
-  # If we do not have crypto++, `sudo apt install libcrypto++-dev`
-ENDIF ()
+find_path (CRYPTOPP_INCLUDE_DIR
+    NAMES cryptopp/cryptlib.h
+    HINTS "${CRYPTOPP_ROOT}"
+    PATH_SUFFIXES include
+)
+
+find_library (CRYPTOPP_LIBRARY
+    NAMES cryptopp
+    HINTS "${CRYPTOPP_ROOT}"
+    PATH_SUFFIXES lib lib64
+)
+
+if (NOT CRYPTOPP_INCLUDE_DIR OR NOT CRYPTOPP_LIBRARY)
+    message (FATAL_ERROR
+        "Crypto++ not found. Set CRYPTOPP_ROOT to its installation prefix."
+    )
+endif ()
+
+add_library (CryptoPP::CryptoPP UNKNOWN IMPORTED)
+
+set_target_properties (CryptoPP::CryptoPP PROPERTIES
+    IMPORTED_LOCATION "${CRYPTOPP_LIBRARY}"
+    INTERFACE_INCLUDE_DIRECTORIES "${CRYPTOPP_INCLUDE_DIR}"
+)
+
+# ---------------------------------------------------------
+# Dependencies
+# ---------------------------------------------------------
 
 include (FetchContent)
 cmake_policy (SET CMP0135 NEW)
