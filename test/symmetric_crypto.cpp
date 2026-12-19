@@ -743,7 +743,7 @@ namespace crypto::cipher {
         if (magic != Magic) throw exception {} << "We ought to find the magic number " << std::hex << Magic << " here, instead we got " << magic;
         uint32_little size;
         r >> size;
-        bytes result = read_from_stream<bytes, byte> (r, size_t (uint32 (size)));
+        bytes result = read (r, size_t (uint32 (size)));
         m = typical_message (string (result));
         return r;
     }

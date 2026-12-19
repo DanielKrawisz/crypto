@@ -48,11 +48,11 @@ namespace crypto::NIST {
         GenerateEntropy {autogen} {}
 
         void read (byte *b, size_t x) final override {
-            this->generate (b, x, read_from_stream<bytes, byte> (GenerateEntropy, MinEntropyLength));
+            this->generate (b, x, data::read (GenerateEntropy, MinEntropyLength));
         }
 
         void reseed (byte_slice b) final override {
-            static_cast<drbg *> (this)->reseed (b, read_from_stream<bytes, byte> (GenerateEntropy, MinEntropyLength));
+            static_cast<drbg *> (this)->reseed (b, data::read (GenerateEntropy, MinEntropyLength));
         }
     };
 
@@ -292,8 +292,8 @@ namespace crypto::NIST {
             throw exception {} << "Max length exceeded for personalization to instantiate Hash_DRBG";
 
         // seed is entropy + nonce + personalization
-        V = Hash_df<H, SeedBits> (write<bytes> (entropy, nonce, personalization));
-        C = Hash_df<H, SeedBits> (write<bytes> (byte (0x00), V));
+        V = Hash_df<H, SeedBits> (data::write<bytes> (entropy, nonce, personalization));
+        C = Hash_df<H, SeedBits> (data::write<bytes> (byte (0x00), V));
     }
 
     template <hash::Engine H>
@@ -311,7 +311,7 @@ namespace crypto::NIST {
         if (personalization.size () > MaxEntropyLength)
             throw exception {} << "Max length exceeded for personalization to instantiate Hash_DRBG";
 
-        update (write<bytes> (entropy, nonce, personalization));
+        update (data::write<bytes> (entropy, nonce, personalization));
 
         ReseedCounter = 1;
     }
@@ -332,7 +332,7 @@ namespace crypto::NIST {
         if (personalization.size () > MaxEntropyLength)
             throw exception {} << "Max length exceeded for personalization to instantiate Hash_DRBG";
 
-        this->update (df (write<bytes> (entropy, nonce, personalization)));
+        this->update (df (data::write<bytes> (entropy, nonce, personalization)));
 
         this->ReseedCounter = 1;
     }
@@ -349,9 +349,9 @@ namespace crypto::NIST {
         if (additional.size () > MaxEntropyLength)
             throw exception {} << "Max length exceeded for additional information to reseed Hash_DRBG";
 
-        V = Hash_df<H, SeedBits> (write<bytes> (byte (0x01), V, entropy, additional));
+        V = Hash_df<H, SeedBits> (data::write<bytes> (byte (0x01), V, entropy, additional));
 
-        C = Hash_df<H, SeedBits> (write<bytes> (byte (0x00), V));
+        C = Hash_df<H, SeedBits> (data::write<bytes> (byte (0x00), V));
 
         ReseedCounter = 1;
     }
