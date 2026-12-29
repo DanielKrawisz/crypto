@@ -5,8 +5,6 @@
 #pragma once
 
 #include <data/integral.hpp>
-#include <data/math/algebra/finite_field.hpp>
-
 #include <crypto/elliptic_curve.hpp>
 
 namespace data::crypto::SEC {

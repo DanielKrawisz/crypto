@@ -14,8 +14,8 @@ namespace crypto {
     template <typename R>
     void test_instantiate_and_reseed () {
 
-        size_t good_bytes = R::MaxStrength / 8;
-        size_t bad_bytes = good_bytes - 1;
+        size_type good_bytes = R::MaxStrength / 8;
+        size_type bad_bytes = good_bytes - 1;
 
         EXPECT_THROW ((R {bytes (bad_bytes, 0), byte_slice {}}), NIST::insufficient_entropy);
         EXPECT_NO_THROW ((R {bytes (good_bytes, 0), byte_slice {}}));
@@ -538,7 +538,7 @@ namespace crypto {
 
     // TODO 512/224 and 512/256
 
-    template <size_t key_size, typename C> struct NIST_test_case_no_reseed<NIST::CTR_DRBG<key_size, C, false>> {
+    template <size_type key_size, typename C> struct NIST_test_case_no_reseed<NIST::CTR_DRBG<key_size, C, false>> {
         using DRBG = NIST::CTR_DRBG<key_size, C, false>;
 
         hex_string EntropyInput;
@@ -559,7 +559,7 @@ namespace crypto {
         }
     };
 
-    template <size_t key_size, typename C> struct NIST_test_case_no_pr<NIST::CTR_DRBG<key_size, C, false>> {
+    template <size_type key_size, typename C> struct NIST_test_case_no_pr<NIST::CTR_DRBG<key_size, C, false>> {
         using DRBG = NIST::CTR_DRBG<key_size, C, false>;
 
         hex_string EntropyInput;

@@ -71,8 +71,8 @@ namespace crypto {
     hash::digest160 Bitcoin_160 (string_view);
     hash::digest256 Bitcoin_256 (string_view);
 
-    template <size_t size> hash::digest<size> SHA3 (byte_slice);
-    template <size_t size> hash::digest<size> SHA3 (string_view);
+    template <size_type size> hash::digest<size> SHA3 (byte_slice);
+    template <size_type size> hash::digest<size> SHA3 (string_view);
 
     hash::digest224 SHA3_224 (byte_slice);
     hash::digest224 SHA3_224 (string_view);
@@ -95,10 +95,10 @@ namespace crypto::hash {
 
     // All of these satisfy hash::Engine.
     struct MD5;
-    template <size_t digest_size> struct RIPEMD;
-    template <size_t ...> struct SHA2;
-    template <size_t digest_size> struct SHA3;
-    template <size_t digest_size> struct Bitcoin;
+    template <size_type digest_size> struct RIPEMD;
+    template <size_type ...> struct SHA2;
+    template <size_type digest_size> struct SHA3;
+    template <size_type digest_size> struct Bitcoin;
 
     template <> struct RIPEMD<16>;
     template <> struct RIPEMD<20>;

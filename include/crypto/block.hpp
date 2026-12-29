@@ -14,13 +14,13 @@ namespace crypto {
 
     template <typename Cipher, cipher::block::mode mode, auto ...mode_params> struct block_cipher;
 
-    template <typename Cipher, cipher::block::mode mode, auto ...mode_params, size_t key_size>
+    template <typename Cipher, cipher::block::mode mode, auto ...mode_params, size_type key_size>
     requires cipher::block::Cipher<Cipher, key_size>
     bytes encrypt (
         const block_cipher<Cipher, mode, mode_params...> &algorithm,
         const cipher::symmetric_key<key_size> &key, const bytes &plaintext);
 
-    template <typename Cipher, cipher::block::mode mode, auto ...mode_params, size_t key_size>
+    template <typename Cipher, cipher::block::mode mode, auto ...mode_params, size_type key_size>
     requires cipher::block::Cipher<Cipher, key_size>
     bytes decrypt (
         const block_cipher<Cipher, mode, mode_params...> &algorithm,
@@ -30,10 +30,10 @@ namespace crypto {
 
 namespace crypto::cipher {
 
-    template <direction dir, typename Cipher, cipher::block::mode mode, size_t key_size, auto ...mode_params>
+    template <direction dir, typename Cipher, cipher::block::mode mode, size_type key_size, auto ...mode_params>
     struct reader<dir, block_cipher<Cipher, mode, mode_params...>, key_size>;
 
-    template <direction dir, typename Cipher, cipher::block::mode mode, size_t key_size, auto ...mode_params>
+    template <direction dir, typename Cipher, cipher::block::mode mode, size_type key_size, auto ...mode_params>
     struct writer<dir, block_cipher<Cipher, mode, mode_params...>, key_size>;
 
 }
@@ -41,15 +41,15 @@ namespace crypto::cipher {
 namespace crypto {
 
     namespace {
-        template <cipher::block::mode mode, size_t block_size, auto ...mode_params> struct get_mode_state {
+        template <cipher::block::mode mode, size_type block_size, auto ...mode_params> struct get_mode_state {
             using type = cipher::block::state<mode, block_size, mode_params...>;
         };
 
-        template <size_t block_size> struct get_mode_state<cipher::block::mode::ECB, block_size> {
+        template <size_type block_size> struct get_mode_state<cipher::block::mode::ECB, block_size> {
             using type = cipher::block::state<cipher::block::mode::ECB>;
         };
 
-        template <cipher::block::mode mode, size_t block_size, auto ...mode_params>
+        template <cipher::block::mode mode, size_type block_size, auto ...mode_params>
         using mode_state = get_mode_state<mode, block_size, mode_params...>::type;
     }
 
@@ -66,8 +66,8 @@ namespace crypto {
         constexpr block_cipher (cipher::block::padding_scheme p = cipher::block::padding::DEFAULT_PADDING):
         mode_state<Mode, Cipher::BlockSize, mode_params...> {}, Padding {p} {}
 
-        template <size_t key_size> bytes encrypt (const cipher::symmetric_key<key_size> &k, byte_slice plaintext) const;
-        template <size_t key_size> bytes decrypt (const cipher::symmetric_key<key_size> &k, byte_slice ciphertext) const;
+        template <size_type key_size> bytes encrypt (const cipher::symmetric_key<key_size> &k, byte_slice plaintext) const;
+        template <size_type key_size> bytes decrypt (const cipher::symmetric_key<key_size> &k, byte_slice ciphertext) const;
 
         bool valid () const {
             return is_streamable (Mode) || Padding != cipher::block::padding::NO_PADDING;
@@ -77,7 +77,7 @@ namespace crypto {
     template <typename Cipher, cipher::block::mode Mode, auto ...mode_params>
     std::ostream &operator << (std::ostream &, const block_cipher<Cipher, Mode, mode_params...>);
 
-    template <typename Cipher, cipher::block::mode mode, auto ...mode_params, size_t key_size>
+    template <typename Cipher, cipher::block::mode mode, auto ...mode_params, size_type key_size>
     requires cipher::block::Cipher<Cipher, key_size>
     bytes inline encrypt (
         const block_cipher<Cipher, mode, mode_params...> &algorithm,
@@ -86,7 +86,7 @@ namespace crypto {
         return algorithm.encrypt (key, plaintext);
     }
 
-    template <typename Cipher, cipher::block::mode mode, auto ...mode_params, size_t key_size>
+    template <typename Cipher, cipher::block::mode mode, auto ...mode_params, size_type key_size>
     requires cipher::block::Cipher<Cipher, key_size>
     bytes inline decrypt (
         const block_cipher<Cipher, mode, mode_params...> &algorithm,
@@ -119,18 +119,18 @@ namespace crypto::cipher {
         return p;
     }
 
-    template <direction dir, typename Cipher, cipher::block::mode mode, size_t key_size, auto ...mode_params>
+    template <direction dir, typename Cipher, cipher::block::mode mode, size_type key_size, auto ...mode_params>
     struct writer<dir, block_cipher<Cipher, mode, mode_params...>, key_size> : data::writer<byte> {
         cipher::block::writer<Cipher, mode_state<mode, Cipher::BlockSize, mode_params...>, key_size, dir> Encryptor;
         block::padding_scheme Padding;
-        size_t BytesWritten {0};
+        size_type BytesWritten {0};
 
         writer (
             const block_cipher<Cipher, mode, mode_params...> &algorithm,
             const cipher::symmetric_key<key_size> &k,
             data::writer<byte> &next): Encryptor {algorithm, k, next}, Padding {validate_padding<mode> (algorithm.Padding)} {}
 
-        void write (const byte *b, size_t size) final override {
+        void write (const byte *b, size_type size) final override {
             Encryptor.write (b, size);
             BytesWritten += size;
         }
@@ -141,24 +141,24 @@ namespace crypto::cipher {
         }
     };
 
-    template <direction dir, typename Cipher, cipher::block::mode mode, size_t key_size, auto ...mode_params>
+    template <direction dir, typename Cipher, cipher::block::mode mode, size_type key_size, auto ...mode_params>
     struct reader<dir, block_cipher<Cipher, mode, mode_params...>, key_size> : data::reader<byte> {
         cipher::block::reader<Cipher, mode_state<mode, Cipher::BlockSize, mode_params...>, key_size, dir> Decryptor;
         block::padding_scheme Padding;
-        size_t BytesRead {0};
+        size_type BytesRead {0};
 
         reader (
             const block_cipher<Cipher, mode, mode_params...> &algorithm,
             const cipher::symmetric_key<key_size> &k, data::reader<byte> &prev):
             Decryptor {algorithm, k, prev}, Padding {validate_padding<mode> (algorithm.Padding)} {}
 
-        void read (byte *b, size_t size) final override {
+        void read (byte *b, size_type size) final override {
             Decryptor.read (b, size);
             BytesRead += size;
         }
 
         // this could be done much more efficiently, but we don't want to think about it.
-        void skip (size_t size) final override {
+        void skip (size_type size) final override {
             byte skipped[size];
             read (skipped, size);
         }
@@ -174,7 +174,7 @@ namespace crypto::cipher {
 
 namespace crypto {
 
-    template <typename Cipher, cipher::block::mode Mode, auto ...mode_params> template <size_t key_size>
+    template <typename Cipher, cipher::block::mode Mode, auto ...mode_params> template <size_type key_size>
     bytes block_cipher<Cipher, Mode, mode_params...>::encrypt (
         const cipher::symmetric_key<key_size> &k,
         byte_slice plaintext) const {
@@ -189,7 +189,7 @@ namespace crypto {
         return ciphertext;
     }
 
-    template <typename Cipher, cipher::block::mode Mode, auto ...v> template <size_t key_size>
+    template <typename Cipher, cipher::block::mode Mode, auto ...v> template <size_type key_size>
     bytes block_cipher<Cipher, Mode, v...>::decrypt (
         const cipher::symmetric_key<key_size> &k,
         byte_slice ciphertext) const {

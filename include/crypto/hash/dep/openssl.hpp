@@ -10,9 +10,9 @@
 
 namespace crypto::hash::OpenSSL {
 
-    template <size_t output_size>
+    template <size_type output_size>
     struct engine {
-        constexpr static const size_t DigestSize = output_size;
+        constexpr static const size_type DigestSize = output_size;
 
         using init_function =
             int (*) (EVP_MD_CTX *);
@@ -42,7 +42,7 @@ namespace crypto::hash::OpenSSL {
                 throw exception {} << "could not update hash";
         }
 
-        void Update (const byte *data, size_t size) {
+        void Update (const byte *data, size_type size) {
             if (!EVP_DigestUpdate (Context, data, size))
                 throw exception {} << "could not update hash";
         }

@@ -13,13 +13,13 @@
 #include <crypto/hash/dep/tf_from_engine.hpp>
 
 namespace crypto {
-    template <size_t size, hash::Engine Hash>
+    template <size_type size, hash::Engine Hash>
     cipher::symmetric_key<size> PKCS5_PBKDF2_HMAC (byte_slice password, int iterations, const bytes salt = {});
 
-    template <size_t size, hash::Engine Hash>
+    template <size_type size, hash::Engine Hash>
     cipher::symmetric_key<size> PKCS5_PBKDF2_HMAC (byte_slice password, std::chrono::duration<float> seconds, const bytes salt = {});
 
-    template <size_t size, hash::Engine Hash>
+    template <size_type size, hash::Engine Hash>
     cipher::symmetric_key<size> PKCS5_PBKDF2_HMAC (byte_slice password, int iterations, const bytes salt) {
         byte_array<size> key;
 
@@ -32,7 +32,7 @@ namespace crypto {
         return key;
     }
 
-    template <size_t size, hash::Engine Hash>
+    template <size_type size, hash::Engine Hash>
     cipher::symmetric_key<size> PKCS5_PBKDF2_HMAC (byte_slice password, std::chrono::duration<float> seconds, const bytes salt) {
         byte_array<size> key;
 

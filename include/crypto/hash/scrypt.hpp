@@ -12,7 +12,7 @@ namespace crypto {
     using namespace data;
 
     // this is the only function in this file that is actually supported currently. The rest are for a future update.
-    template <size_t output_size>
+    template <size_type output_size>
     byte_array<output_size> inline scrypt (
         byte_slice password,
         byte_slice salt,

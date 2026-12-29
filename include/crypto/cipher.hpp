@@ -2,8 +2,7 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
-#ifndef CRYPTO_CIPHER
-#define CRYPTO_CIPHER
+#pragma once
 
 #include <data/array.hpp>
 /*
@@ -83,10 +82,10 @@
  *
  * For protocol-level use, the library provides incremental cipher interfaces:
  *
- *    template <direction D, typename algorithm, size_t key_size>
+ *    template <direction D, typename algorithm, size_type key_size>
  *    struct writer;
  *
- *    template <direction D, typename algorithm, size_t key_size>
+ *    template <direction D, typename algorithm, size_type key_size>
  *    struct reader;
  *
  * These types model *message-scoped cipher sessions*.
@@ -225,9 +224,9 @@ namespace crypto::cipher {
     template <direction dir, typename algorithm, auto ...> struct reader;
     template <direction dir, typename algorithm, auto ...> struct writer;
 
-    template <size_t key_size> using symmetric_key = byte_array<key_size>;
+    template <size_type key_size> using symmetric_key = byte_array<key_size>;
 
-    template <size_t block_size>
+    template <size_type block_size>
     using initialization_vector = byte_array<block_size>;
 
     std::ostream inline &operator << (std::ostream &o, direction d) {
@@ -235,6 +234,4 @@ namespace crypto::cipher {
     }
 
 }
-
-#endif
 

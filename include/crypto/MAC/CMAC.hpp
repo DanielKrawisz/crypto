@@ -12,15 +12,15 @@
 
 namespace crypto::MAC {
 
-    template <typename Cipher, size_t key_size>
+    template <typename Cipher, size_type key_size>
     requires (cipher::block::Cipher<Cipher, key_size>)
     struct CMAC {
 
-        constexpr static size_t DigestSize = Cipher::BlockSize;
+        constexpr static size_type DigestSize = Cipher::BlockSize;
 
         CMAC (const cipher::symmetric_key<key_size> &key);
 
-        CMAC &Update (const byte *b, size_t x);
+        CMAC &Update (const byte *b, size_type x);
 
         void Final (byte *mac);
 
@@ -30,7 +30,7 @@ namespace crypto::MAC {
         typename cipher::symmetric_key<key_size> Key;
         typename cipher::block::state<cipher::block::mode::CBC, DigestSize> CBC;
         byte Block[DigestSize];
-        size_t Buffered; // number of bytes within Block that have been filled.
+        size_type Buffered; // number of bytes within Block that have been filled.
         byte_array<DigestSize> K1;
         byte_array<DigestSize> K2;
 
@@ -40,7 +40,7 @@ namespace crypto::MAC {
 }
 
 namespace crypto {
-    template <typename Cipher, size_t key_size>
+    template <typename Cipher, size_type key_size>
     requires cipher::block::Cipher<Cipher, key_size>
     hash::digest<Cipher::BlockSize> inline CMAC (const cipher::symmetric_key<key_size> &key, byte_slice data) {
         return MAC::calculate<MAC::CMAC<Cipher, key_size>> (key, data);
@@ -50,7 +50,7 @@ namespace crypto {
 
 namespace crypto::MAC {
 
-    template <typename Cipher, size_t key_size>
+    template <typename Cipher, size_type key_size>
     requires cipher::block::Cipher<Cipher, key_size>
     CMAC<Cipher, key_size>::CMAC (const cipher::symmetric_key<key_size> &key):
         Key {key}, CBC {cipher::initialization_vector<DigestSize> {}}, Buffered {0} {
@@ -63,7 +63,7 @@ namespace crypto::MAC {
         Double (K2, K1);
     }
 
-    template <typename Cipher, size_t key_size>
+    template <typename Cipher, size_type key_size>
     requires cipher::block::Cipher<Cipher, key_size>
     CMAC<Cipher, key_size> &CMAC<Cipher, key_size>::Restart () {
         std::fill (CBC.IV.begin (), CBC.IV.end (), byte {0});
@@ -71,10 +71,10 @@ namespace crypto::MAC {
         return *this;
     }
 
-    template <typename Cipher, size_t key_size>
+    template <typename Cipher, size_type key_size>
     requires cipher::block::Cipher<Cipher, key_size>
     CMAC<Cipher, key_size> &CMAC<Cipher, key_size>::Update (
-        const byte *b, size_t remaining) {
+        const byte *b, size_type remaining) {
 
         while (remaining) {
 
@@ -87,7 +87,7 @@ namespace crypto::MAC {
             }
 
             // Fill the pending block with as much input as possible.
-            size_t n = std::min (DigestSize - Buffered, remaining);
+            size_type n = std::min (DigestSize - Buffered, remaining);
 
             std::copy (b, b + n, Block + Buffered);
 
@@ -99,7 +99,7 @@ namespace crypto::MAC {
         return *this;
     }
 
-    template <typename Cipher, size_t key_size>
+    template <typename Cipher, size_type key_size>
     requires cipher::block::Cipher<Cipher, key_size>
     void CMAC<Cipher, key_size>::Double (
         slice<byte, DigestSize> result,
@@ -118,7 +118,7 @@ namespace crypto::MAC {
 
         // Shift the block left by one bit, propagating each byte's high bit
         // into the low bit of the following byte.
-        for (size_t i = 0; i < DigestSize; ++i) {
+        for (size_type i = 0; i < DigestSize; ++i) {
             byte next = (i + 1 < DigestSize) ? input[i + 1] : 0;
 
             result[i] = byte ((input[i] << 1) | (next >> 7));
@@ -131,7 +131,7 @@ namespace crypto::MAC {
 
     }
 
-    template <typename Cipher, size_t key_size>
+    template <typename Cipher, size_type key_size>
     requires cipher::block::Cipher<Cipher, key_size>
     void CMAC<Cipher, key_size>::Final (byte mac[DigestSize]) {
 
@@ -142,7 +142,7 @@ namespace crypto::MAC {
             //
             // The final complete message block is authenticated by XORing
             // it with K1 before the final block-cipher encryption.
-            for (size_t i = 0; i < DigestSize; ++i)
+            for (size_type i = 0; i < DigestSize; ++i)
                 block[i] = Block[i] ^ K1[i];
 
         } else {
@@ -150,15 +150,15 @@ namespace crypto::MAC {
             //
             // CMAC pads it with a single 1 bit followed by zero bits, then
             // XORs the padded block with K2.
-            for (size_t i = 0; i < Buffered; ++i)
+            for (size_type i = 0; i < Buffered; ++i)
                 block[i] = Block[i];
 
             block[Buffered] = 0x80;
 
-            for (size_t i = Buffered + 1; i < DigestSize; ++i)
+            for (size_type i = Buffered + 1; i < DigestSize; ++i)
                 block[i] = 0;
 
-            for (size_t i = 0; i < DigestSize; ++i)
+            for (size_type i = 0; i < DigestSize; ++i)
                 block[i] ^= K2[i];
         }
 
@@ -167,7 +167,7 @@ namespace crypto::MAC {
         //
         // XOR the final prepared block with that chaining value, then encrypt
         // the result using the bare block-cipher encryption operation.
-        for (size_t i = 0; i < DigestSize; ++i)
+        for (size_type i = 0; i < DigestSize; ++i)
             block[i] ^= CBC.State[i];
 
         Cipher::encrypt (mac, Key, block);

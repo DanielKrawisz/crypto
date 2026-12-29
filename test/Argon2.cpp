@@ -10,7 +10,7 @@ namespace crypto {
     // from RFC 9106
     TEST (Internal, Argon2) {
 
-        const size_t tag_length =  32;
+        const size_type tag_length =  32;
         uint32 memory_kb        =  32;
         uint32 passes           =   3;
         uint32 parallelism      =   4;

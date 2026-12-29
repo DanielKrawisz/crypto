@@ -12,7 +12,7 @@
 
 namespace crypto::ECIES {
 
-    template <typename curve, hash::Engine hash, size_t key_size, MAC::Engine<key_size> mac, typename cipher> struct base {
+    template <typename curve, hash::Engine hash, size_type key_size, MAC::Engine<key_size> mac, typename cipher> struct base {
 
         using point = typename curve::point;
         using seed = bytes;

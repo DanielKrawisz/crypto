@@ -3,7 +3,7 @@
 
 namespace crypto::cipher::block {
 
-    data::writer<byte> &add_padding (data::writer<byte> &next, padding_scheme p, size_t block_size, size_t bytes_written) {
+    data::writer<byte> &add_padding (data::writer<byte> &next, padding_scheme p, size_type block_size, size_type bytes_written) {
 
         switch (p) {
             case (padding::NO_PADDING):
@@ -19,7 +19,7 @@ namespace crypto::cipher::block {
         }
     }
 
-    data::reader<byte> &skip_padding (data::reader<byte> &prev, padding_scheme p, size_t block_size, size_t bytes_read) {
+    data::reader<byte> &skip_padding (data::reader<byte> &prev, padding_scheme p, size_type block_size, size_type bytes_read) {
         switch (p) {
             case (padding::NO_PADDING):
                 return pad<padding::NO_PADDING> {}.read (prev, block_size, bytes_read);
@@ -34,7 +34,7 @@ namespace crypto::cipher::block {
         }
     }
 
-    bytes remove_padding (padding_scheme scheme, size_t block_size, const bytes &bb) {
+    bytes remove_padding (padding_scheme scheme, size_type block_size, const bytes &bb) {
         switch (scheme) {
             case (padding::NO_PADDING): return bb;
 
@@ -71,15 +71,15 @@ namespace crypto::cipher::block {
         }
     }
 
-    data::writer<byte> &pad<padding::ZEROS_PADDING>::write (data::writer<byte> &w, size_t block_size, size_t &bytes_written) {
-        size_t bytes_to_write = (block_size - (bytes_written % block_size)) % block_size;
+    data::writer<byte> &pad<padding::ZEROS_PADDING>::write (data::writer<byte> &w, size_type block_size, size_type &bytes_written) {
+        size_type bytes_to_write = (block_size - (bytes_written % block_size)) % block_size;
         for (int i = 0; i < bytes_to_write; i++) w << byte (0);
         bytes_written += bytes_to_write;
         return w;
     }
 
-    data::reader<byte> &pad<padding::ZEROS_PADDING>::read (data::reader<byte> &r, size_t block_size, size_t &bytes_read) {
-        size_t bytes_to_read = (block_size - (bytes_read % block_size)) % block_size;
+    data::reader<byte> &pad<padding::ZEROS_PADDING>::read (data::reader<byte> &r, size_type block_size, size_type &bytes_read) {
+        size_type bytes_to_read = (block_size - (bytes_read % block_size)) % block_size;
         for (int i = 0; i < bytes_to_read; i++) {
             byte b;
             r >> b;
@@ -89,16 +89,16 @@ namespace crypto::cipher::block {
         return r;
     }
 
-    data::writer<byte> &pad<padding::PKCS_PADDING>::write (data::writer<byte> &w, size_t block_size, size_t &bytes_written) {
-        size_t bytes_to_write = block_size - (bytes_written % block_size);
+    data::writer<byte> &pad<padding::PKCS_PADDING>::write (data::writer<byte> &w, size_type block_size, size_type &bytes_written) {
+        size_type bytes_to_write = block_size - (bytes_written % block_size);
         if (bytes_to_write > 255) throw exception {} << "block size must be less than 256 for PKCS";
         for (int i = 0; i < bytes_to_write; i++) w << byte (bytes_to_write);
         bytes_written += bytes_to_write;
         return w;
     }
 
-    data::reader<byte> &pad<padding::PKCS_PADDING>::read (data::reader<byte> &r, size_t block_size, size_t &bytes_read) {
-        size_t bytes_to_read = block_size - (bytes_read % block_size);
+    data::reader<byte> &pad<padding::PKCS_PADDING>::read (data::reader<byte> &r, size_type block_size, size_type &bytes_read) {
+        size_type bytes_to_read = block_size - (bytes_read % block_size);
         if (bytes_to_read > 255) throw exception {} << "block size must be less than 256 for PKCS";
         for (int i = 0; i < bytes_to_read; i++) {
             byte b;
@@ -109,17 +109,17 @@ namespace crypto::cipher::block {
         return r;
     }
 
-    data::writer<byte> &pad<padding::ONE_AND_ZEROS_PADDING>::write (data::writer<byte> &w, size_t block_size, size_t &bytes_written) {
+    data::writer<byte> &pad<padding::ONE_AND_ZEROS_PADDING>::write (data::writer<byte> &w, size_type block_size, size_type &bytes_written) {
         // we always write at least one byte of padding.
-        size_t bytes_to_write = block_size - (bytes_written % block_size);
+        size_type bytes_to_write = block_size - (bytes_written % block_size);
         w << byte (0x80);
         for (int i = 1; i < bytes_to_write; i++) w << byte (0);
         bytes_written += bytes_to_write;
         return w;
     }
 
-    data::reader<byte> &pad<padding::ONE_AND_ZEROS_PADDING>::read (data::reader<byte> &r, size_t block_size, size_t &bytes_read) {
-        size_t bytes_to_read = block_size - (bytes_read % block_size);
+    data::reader<byte> &pad<padding::ONE_AND_ZEROS_PADDING>::read (data::reader<byte> &r, size_type block_size, size_type &bytes_read) {
+        size_type bytes_to_read = block_size - (bytes_read % block_size);
         if (bytes_to_read == 0) bytes_to_read = block_size;
         byte first;
         r >> first;
@@ -133,16 +133,16 @@ namespace crypto::cipher::block {
         return r;
     }
 
-    data::writer<byte> &pad<padding::W3C_PADDING>::write (data::writer<byte> &w, size_t block_size, size_t &bytes_written) {
-        size_t bytes_to_write = (block_size - (bytes_written % block_size)) % block_size;
+    data::writer<byte> &pad<padding::W3C_PADDING>::write (data::writer<byte> &w, size_type block_size, size_type &bytes_written) {
+        size_type bytes_to_write = (block_size - (bytes_written % block_size)) % block_size;
         if (bytes_to_write > 255) throw exception {} << "block size must be less than 256 for W3C";
         for (int i = 0; i < bytes_to_write; i++) w << byte (bytes_to_write);
         bytes_written += bytes_to_write;
         return w;
     }
 
-    data::reader<byte> &pad<padding::W3C_PADDING>::read (data::reader<byte> &r, size_t block_size, size_t &bytes_read) {
-        size_t bytes_to_read = (block_size - (bytes_read % block_size)) % block_size;
+    data::reader<byte> &pad<padding::W3C_PADDING>::read (data::reader<byte> &r, size_type block_size, size_type &bytes_read) {
+        size_type bytes_to_read = (block_size - (bytes_read % block_size)) % block_size;
         if (bytes_to_read > 255) throw exception {} << "block size must be less than 256 for W3C";
         for (int i = 0; i < bytes_to_read; i++) {
             byte b;

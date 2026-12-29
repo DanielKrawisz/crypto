@@ -16,7 +16,7 @@ namespace crypto {
 
     enum argon_type {d, i, id};
 
-    template <argon_type type, size_t tag_length>
+    template <argon_type type, size_type tag_length>
     byte_array<tag_length> Argon2 (
         uint32 passes,                  // t: number of passes
         uint32 memory_kb,               // m: memory size in KiB
@@ -27,7 +27,7 @@ namespace crypto {
         byte_slice associated_data = {} // X: optional associated data
     );
 
-    template <size_t tag_length>
+    template <size_type tag_length>
     byte_array<tag_length> inline Argon2i (
         uint32 passes,
         uint32 memory_kb,
@@ -39,7 +39,7 @@ namespace crypto {
         return Argon2<i, tag_length> (passes, memory_kb, parallelism, password, salt, secret, additional);
     }
 
-    template <size_t tag_length>
+    template <size_type tag_length>
     byte_array<tag_length> inline Argon2d (
         uint32 passes,
         uint32 memory_kb,
@@ -51,7 +51,7 @@ namespace crypto {
         return Argon2<d, tag_length> (passes, memory_kb, parallelism, password, salt, secret, additional);
     }
 
-    template <size_t tag_length>
+    template <size_type tag_length>
     byte_array<tag_length> inline Argon2id (
         uint32 passes,
         uint32 memory_kb,
@@ -63,7 +63,7 @@ namespace crypto {
         return Argon2<id, tag_length> (passes, memory_kb, parallelism, password, salt, secret, additional);
     }
 
-    template <argon_type type, size_t tag_length>
+    template <argon_type type, size_type tag_length>
     byte_array<tag_length> Argon2 (
         uint32 passes,
         uint32 memory_kb,

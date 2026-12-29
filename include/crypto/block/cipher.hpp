@@ -12,7 +12,7 @@ namespace crypto::cipher::block {
 
     // a block cipher begins with a function and its invese which takes a key
     // and a block of fixed size and returns another fixed size block.
-    template <typename cipher, size_t key_size>
+    template <typename cipher, size_type key_size>
     concept Cipher = requires (
         slice<byte, cipher::BlockSize> result,
         slice<const byte, cipher::BlockSize> block,
@@ -21,14 +21,14 @@ namespace crypto::cipher::block {
         { cipher::decrypt (result, key, block) };
     };
 
-    template <size_t key_size, Cipher<key_size> cipher>
+    template <size_type key_size, Cipher<key_size> cipher>
     byte_array<cipher::BlockSize> inline encrypt (const symmetric_key<key_size> &key, slice<const byte, cipher::BlockSize> block) {
         byte_array<cipher::BlockSize> x;
         cipher::encrypt (x, key, block);
         return x;
     }
 
-    template <size_t key_size, Cipher<key_size> cipher>
+    template <size_type key_size, Cipher<key_size> cipher>
     byte_array<cipher::BlockSize> inline decrypt (const symmetric_key<key_size> &key, slice<const byte, cipher::BlockSize> block) {
         byte_array<cipher::BlockSize> x;
         cipher::decrypt (x, key, block);
@@ -51,67 +51,67 @@ namespace crypto::cipher::block {
 
     struct Rijndael {
         static constexpr security Security = security::modern;
-        constexpr static size_t BlockSize = 16;
+        constexpr static size_type BlockSize = 16;
         using block_in = slice<const byte, BlockSize>;
         using block_out = slice<const byte, BlockSize>;
 
-        template <size_t key_size> requires (key_size >= 16 && key_size <= 32 && key_size % 8 == 0)
+        template <size_type key_size> requires (key_size >= 16 && key_size <= 32 && key_size % 8 == 0)
         static void encrypt (block_out, const symmetric_key<key_size> &key, block_in);
-        template <size_t key_size> requires (key_size >= 16 && key_size <= 32 && key_size % 8 == 0)
+        template <size_type key_size> requires (key_size >= 16 && key_size <= 32 && key_size % 8 == 0)
         static void decrypt (block_out, const symmetric_key<key_size> &key, block_in);
     };
 
     struct Serpent {
         static constexpr security Security = security::modern;
-        static constexpr size_t BlockSize = 16;
+        static constexpr size_type BlockSize = 16;
         using block_in = slice<const byte, BlockSize>;
         using block_out = slice<byte, BlockSize>;
 
-        template <size_t key_size> requires (key_size >= 16 && key_size <= 32 && key_size % 8 == 0)
+        template <size_type key_size> requires (key_size >= 16 && key_size <= 32 && key_size % 8 == 0)
         static void encrypt (block_out, const symmetric_key<key_size> &key, block_in);
-        template <size_t key_size> requires (key_size >= 16 && key_size <= 32 && key_size % 8 == 0)
+        template <size_type key_size> requires (key_size >= 16 && key_size <= 32 && key_size % 8 == 0)
         static void decrypt (block_out, const symmetric_key<key_size> &key, block_in);
     };
 
     struct Twofish {
         static constexpr security Security = security::modern;
-        static constexpr size_t BlockSize = 16;
+        static constexpr size_type BlockSize = 16;
         using block_in = slice<const byte, BlockSize>;
         using block_out = slice<byte, BlockSize>;
 
-        template <size_t key_size> requires (key_size >= 16 && key_size <= 32 && key_size % 8 == 0)
+        template <size_type key_size> requires (key_size >= 16 && key_size <= 32 && key_size % 8 == 0)
         static void encrypt (block_out, const symmetric_key<key_size> &key, block_in);
-        template <size_t key_size> requires (key_size >= 16 && key_size <= 32 && key_size % 8 == 0)
+        template <size_type key_size> requires (key_size >= 16 && key_size <= 32 && key_size % 8 == 0)
         static void decrypt (block_out, const symmetric_key<key_size> &key, block_in);
     };
 
     struct RC6 {
         static constexpr security Security = security::modern;
-        static constexpr size_t BlockSize = 16;
+        static constexpr size_type BlockSize = 16;
         using block_in = slice<const byte, BlockSize>;
         using block_out = slice<byte, BlockSize>;
 
-        template <size_t key_size> requires (key_size >= 16 && key_size <= 32 && key_size % 8 == 0)
+        template <size_type key_size> requires (key_size >= 16 && key_size <= 32 && key_size % 8 == 0)
         static void encrypt (block_out, const symmetric_key<key_size> &key, block_in);
-        template <size_t key_size> requires (key_size >= 16 && key_size <= 32 && key_size % 8 == 0)
+        template <size_type key_size> requires (key_size >= 16 && key_size <= 32 && key_size % 8 == 0)
         static void decrypt (block_out, const symmetric_key<key_size> &key, block_in);
     };
 
     struct MARS {
         static constexpr security Security = security::modern;
-        static constexpr size_t BlockSize = 16;
+        static constexpr size_type BlockSize = 16;
         using block_in = slice<const byte, BlockSize>;
         using block_out = slice<byte, BlockSize>;
 
-        template <size_t key_size> requires (key_size >= 16 && key_size <= 56 && key_size % 8 == 0)
+        template <size_type key_size> requires (key_size >= 16 && key_size <= 56 && key_size % 8 == 0)
         static void encrypt (block_out, const symmetric_key<key_size> &key, block_in);
-        template <size_t key_size> requires (key_size >= 16 && key_size <= 56 && key_size % 8 == 0)
+        template <size_type key_size> requires (key_size >= 16 && key_size <= 56 && key_size % 8 == 0)
         static void decrypt (block_out, const symmetric_key<key_size> &key, block_in);
     };
 
     struct DES {
         static constexpr security Security = security::depricated;
-        static constexpr size_t BlockSize = 8;
+        static constexpr size_type BlockSize = 8;
         using block_in = slice<const byte, BlockSize>;
         using block_out = slice<byte, BlockSize>;
 
@@ -124,7 +124,7 @@ namespace crypto::cipher::block {
 
     struct TDEA2 {
         static constexpr security Security = security::depricated;
-        static constexpr size_t BlockSize = 8;
+        static constexpr size_type BlockSize = 8;
         using block_in = slice<const byte, BlockSize>;
         using block_out = slice<byte, BlockSize>;
 
@@ -137,7 +137,7 @@ namespace crypto::cipher::block {
 
     struct TDEA3 {
         static constexpr security Security = security::depricated;
-        static constexpr size_t BlockSize = 8;
+        static constexpr size_type BlockSize = 8;
         using block_in = slice<const byte, BlockSize>;
         using block_out = slice<byte, BlockSize>;
 
@@ -155,7 +155,7 @@ namespace crypto::cipher::block {
         else b &= 0xFE;
     }
 
-    template <size_t key_size>
+    template <size_type key_size>
     symmetric_key<(key_size * 8) / 7> DES_expand_key (const symmetric_key<key_size> &k) {
         symmetric_key<key_size> old_key = k;
         symmetric_key<(key_size * 8) / 7> new_key;

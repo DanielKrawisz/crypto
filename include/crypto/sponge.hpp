@@ -40,7 +40,7 @@ namespace data::crypto::sponge {
         }
     };
 
-    template <typename squeezer, Sponge<squeezer> absorber, size_t size>
+    template <typename squeezer, Sponge<squeezer> absorber, size_type size>
     struct hash_function : custom_shake<squeezer, absorber> {
         using custom_shake<squeezer, absorber>::custom_shake;
         hash::digest<size> operator () (byte_slice msg) const {
@@ -50,7 +50,7 @@ namespace data::crypto::sponge {
         }
     };
 
-    template <typename squeezer, Sponge<squeezer> absorber, size_t size>
+    template <typename squeezer, Sponge<squeezer> absorber, size_type size>
     struct MAC_function : custom_shake<squeezer, absorber> {
         using custom_shake<squeezer, absorber>::custom_shake;
         hash::digest<size> operator () (byte_slice key, byte_slice msg) const {
@@ -60,12 +60,12 @@ namespace data::crypto::sponge {
         }
     };
 
-    template <typename squeezer, Sponge<squeezer> absorber, size_t size>
+    template <typename squeezer, Sponge<squeezer> absorber, size_type size>
     struct hash_engine {
-        constexpr const static size_t DigestSize = size;
+        constexpr const static size_type DigestSize = size;
         hash_engine (): Absorber {} {}
 
-        hash_engine &Update (const byte *b, size_t z) {
+        hash_engine &Update (const byte *b, size_type z) {
             Absorber.write (b, z);
             return *this;
         }
@@ -83,9 +83,9 @@ namespace data::crypto::sponge {
         absorber Absorber;
     };
 
-    template <typename squeezer, Sponge<squeezer> absorber, size_t size>
+    template <typename squeezer, Sponge<squeezer> absorber, size_type size>
     struct hash_writer : absorber {
-        constexpr const static size_t DigestSize = size;
+        constexpr const static size_type DigestSize = size;
         using digest = hash::digest<DigestSize>;
 
         digest &Digest;
@@ -102,7 +102,7 @@ namespace data::crypto::sponge {
         hash_writer &operator = (hash_writer &&) = delete;
     };
 
-    template <typename squeezer, Sponge<squeezer> absorber, size_t size>
+    template <typename squeezer, Sponge<squeezer> absorber, size_type size>
     struct MAC_engine : hash_engine<squeezer, absorber, size> {
         bytes Key;
 
@@ -111,7 +111,7 @@ namespace data::crypto::sponge {
             Update (Key.data (), Key.size ());
         }
 
-        MAC_engine &Update (const byte *b, size_t z) {
+        MAC_engine &Update (const byte *b, size_type z) {
             static_cast<hash_engine<squeezer, absorber, size> &> (*this).Update (b, z);
             return *this;
         }
@@ -122,7 +122,7 @@ namespace data::crypto::sponge {
         }
     };
 
-    template <typename squeezer, Sponge<squeezer> absorber, size_t size>
+    template <typename squeezer, Sponge<squeezer> absorber, size_type size>
     struct MAC_writer : hash_writer<squeezer, absorber, size> {
         using digest = hash_writer<squeezer, absorber, size>::digest;
         MAC_writer (digest &d, byte_slice key): hash_writer<squeezer, absorber, size> {d} {

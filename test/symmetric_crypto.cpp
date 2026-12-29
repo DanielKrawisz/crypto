@@ -22,12 +22,12 @@ namespace crypto {
 
     // we don't test that things actually work, merely that all the functions are implemented and no errors are thrown.
 
-    template <size_t... X> struct keys : tuple<cipher::symmetric_key<X>...> {
+    template <size_type... X> struct keys : tuple<cipher::symmetric_key<X>...> {
         using parent = tuple<cipher::symmetric_key<X>...>;
         using typename parent::tuple;
     };
 
-    template <size_t size> cipher::symmetric_key<size> read_key (const std::string &x) {
+    template <size_type size> cipher::symmetric_key<size> read_key (const std::string &x) {
         cipher::symmetric_key<size> k;
         encoding::hex::decode (x.begin (), x.end (), k.begin ());
         return k;
@@ -50,7 +50,7 @@ namespace crypto {
     const char *MACMessage = "This is a message that will be hashed using a secret key to produce a MAC. Thank you.";
     const char *MACAltered = "This is x message thxt will be hxshed using x secret key to produce x MAC. Thxnk you.";
 
-    template <typename w, size_t key_size> requires MAC::Writer<w, key_size>
+    template <typename w, size_type key_size> requires MAC::Writer<w, key_size>
     void test_MAC (const char *message1, const char *message2) {
         typename w::digest D1;
         typename w::digest D2;
@@ -72,7 +72,7 @@ namespace crypto {
         }
     };
 
-    template <hash::Engine e, size_t key_size> void HMAC_test_case (
+    template <hash::Engine e, size_type key_size> void HMAC_test_case (
         const bytes &k,
         const string &msg,
         const hash::digest<e::DigestSize> &result) {
@@ -227,7 +227,7 @@ namespace crypto {
         }
     };
 
-    template <typename Cipher, size_t key_size>
+    template <typename Cipher, size_type key_size>
     requires (cipher::block::Cipher<Cipher, key_size>)
     void CMAC_test_case (
         const unsigned char k[key_size],
@@ -312,7 +312,7 @@ namespace crypto::cipher::block {
     // Invalid key and block sizes for a given algorithm should
     // fail to compile, and valid ones should succeed.
 
-    template <typename Cipher, size_t key_size>
+    template <typename Cipher, size_type key_size>
     concept TestEncryptable = requires (bytes msg, cipher::symmetric_key<key_size> key) {
         encrypt (block_cipher<Cipher, mode::ECB> {}, key, msg);
         decrypt (block_cipher<Cipher, mode::ECB> {}, key, msg);
@@ -368,7 +368,7 @@ namespace crypto::cipher::block {
     static_assert (TestEncryptable<MARS, 32>);
     static_assert (TestEncryptable<MARS, 56>);
 
-    template <typename alg, typename state, typename bc, size_t key_size, typename ...IVs>
+    template <typename alg, typename state, typename bc, size_type key_size, typename ...IVs>
     void test_block_cipher (string key, string plaintext, string ciphertext, IVs &&...ivs) {
         byte_array<key_size> k {encoding::hex::fixed<key_size> (key)};
 
@@ -405,20 +405,20 @@ namespace crypto::cipher::block {
         }
     }
 
-    template <typename alg, mode m, size_t key_size> struct block_test_case {
+    template <typename alg, mode m, size_type key_size> struct block_test_case {
         block_test_case (string key, string IV, string plaintext, string ciphertext) {
             test_block_cipher<alg, state<m, alg::BlockSize>, block_cipher<alg, m>, key_size>
             (key, plaintext, ciphertext, byte_array<16> {encoding::hex::fixed<16> (IV)});
         }
     };
 
-    template <typename alg, size_t key_size> struct block_test_case<alg, mode::ECB, key_size> {
+    template <typename alg, size_type key_size> struct block_test_case<alg, mode::ECB, key_size> {
         block_test_case (string key, string plaintext, string ciphertext) {
             test_block_cipher<alg, state<mode::ECB>, block_cipher<alg, mode::ECB>, key_size> (key, plaintext, ciphertext);
         }
     };
 
-    template <typename alg, size_t key_size> struct block_test_case<alg, mode::CTR, key_size> {
+    template <typename alg, size_type key_size> struct block_test_case<alg, mode::CTR, key_size> {
         block_test_case (string key, string IV, string plaintext, string ciphertext) {
             test_block_cipher<alg, state<mode::CTR, alg::BlockSize, endian::big>, block_cipher<alg, mode::CTR, endian::big>, key_size>
                 (key, plaintext, ciphertext, math::ubound_big<16, byte> {byte_array<16> {encoding::hex::fixed<16> (IV)}});
@@ -719,7 +719,7 @@ namespace crypto::cipher {
     byte_array<32> IV1 = byte_array<32> (encoding::hex::fixed<32> {"0123456789abcdef0369cf258be147ad0123456789abcdef0369cf258be147ad"});
     byte_array<32> IV2 = byte_array<32> (encoding::hex::fixed<32> {"1023456789abcdef0369cf258be147ad0123456789abcdef0369cf258be147ad"});
 
-    template <size_t key_size> symmetric_key<key_size> mutate_key (const symmetric_key<key_size> &k) {
+    template <size_type key_size> symmetric_key<key_size> mutate_key (const symmetric_key<key_size> &k) {
         symmetric_key<key_size> new_key = k;
         new_key[0] = ~new_key[0];
         return new_key;
@@ -743,7 +743,7 @@ namespace crypto::cipher {
         if (magic != Magic) throw exception {} << "We ought to find the magic number " << std::hex << Magic << " here, instead we got " << magic;
         uint32_little size;
         r >> size;
-        bytes result = read (r, size_t (uint32 (size)));
+        bytes result = read (r, size_type (uint32 (size)));
         m = typical_message (string (result));
         return r;
     }
@@ -759,7 +759,7 @@ namespace crypto::cipher::block {
     template <typename ...> struct modes {};
     template <padding_scheme ...> struct paddings {};
 
-    template <size_t...sizes>
+    template <size_type...sizes>
     using key_sizes = std::index_sequence<sizes...>;
 
     template <typename cipher, padding_scheme padding, typename mode> struct initialize_algorithm;
@@ -789,14 +789,14 @@ namespace crypto::cipher::block {
         };
     };
 
-    template <typename algorithm, size_t key_size>
+    template <typename algorithm, size_type key_size>
     void test_block_decrypt_succeed (const algorithm &m, const symmetric_key<key_size> &key, const bytes &ciphertext, const bytes &plaintext) {
         if (!m.valid ()) return;
         bytes decrypted = crypto::decrypt (m, key, ciphertext);
         EXPECT_EQ (plaintext, decrypted) << "tried to decrypt to " << plaintext << " but got " << decrypted;
     }
 
-    template <typename algorithm, size_t key_size>
+    template <typename algorithm, size_type key_size>
     void test_block_decrypt_fail (const algorithm &m, const symmetric_key<key_size> &key, const bytes &ciphertext, const bytes &plaintext) {
         if (!m.valid ()) return;
         // we may fail because we throw invalid padding or because
@@ -807,14 +807,14 @@ namespace crypto::cipher::block {
         } catch (exception &) {}
     }
 
-    template <typename cipher, padding_scheme padding, size_t key_size>
+    template <typename cipher, padding_scheme padding, size_type key_size>
     void test_block_decrypt_wrong_modes (
         const symmetric_key<key_size> &key,
         const bytes &ciphertext,
         const bytes &plaintext,
         modes<>) {}
 
-    template <typename cipher, padding_scheme padding, size_t key_size, mode m, auto ...n, typename ...other_modes>
+    template <typename cipher, padding_scheme padding, size_type key_size, mode m, auto ...n, typename ...other_modes>
     void test_block_decrypt_wrong_modes (
         const symmetric_key<key_size> &key,
         const bytes &ciphertext,
@@ -826,14 +826,14 @@ namespace crypto::cipher::block {
         test_block_decrypt_wrong_modes<cipher, padding> (key, ciphertext, plaintext, modes<other_modes...> {});
     }
 
-    template <padding_scheme padding, typename mode, size_t key_size>
+    template <padding_scheme padding, typename mode, size_type key_size>
     void test_block_decrypt_wrong_ciphers (
         const symmetric_key<key_size> &key,
         const bytes &ciphertext,
         const bytes &plaintext,
         ciphers<>) {}
 
-    template <padding_scheme padding, typename mode, size_t key_size, typename wrong_cipher, typename ...other_ciphers>
+    template <padding_scheme padding, typename mode, size_type key_size, typename wrong_cipher, typename ...other_ciphers>
     void test_block_decrypt_wrong_ciphers (
         const symmetric_key<key_size> &key,
         const bytes &ciphertext,
@@ -848,14 +848,14 @@ namespace crypto::cipher::block {
         test_block_decrypt_wrong_ciphers<padding, mode> (key, ciphertext, plaintext, ciphers<other_ciphers...> {});
     }
 
-    template <typename cipher, typename mode, size_t key_size>
+    template <typename cipher, typename mode, size_type key_size>
     void test_block_decrypt_wrong_padding (
         const symmetric_key<key_size> &key,
         const bytes &ciphertext,
         const bytes &plaintext,
         paddings<>) {}
 
-    template <typename cipher, typename mode, size_t key_size, padding_scheme wrong_padding, padding_scheme ...other_paddings>
+    template <typename cipher, typename mode, size_type key_size, padding_scheme wrong_padding, padding_scheme ...other_paddings>
     void test_block_decrypt_wrong_padding (
         const symmetric_key<key_size> &key,
         const bytes &ciphertext,
@@ -872,7 +872,7 @@ namespace crypto::cipher::block {
     }
 
     // do nothing if the configuration is not valid.
-    template <typename cipher, typename mode, padding_scheme padding, size_t key_size,
+    template <typename cipher, typename mode, padding_scheme padding, size_type key_size,
         typename ...other_ciphers, typename ...other_modes, padding_scheme ...other_paddings>
     void test_block_cipher (
         const symmetric_key<key_size> &k,
@@ -881,7 +881,7 @@ namespace crypto::cipher::block {
         modes<other_modes...> om,
         paddings<other_paddings...> op) {};
 
-    template <typename cipher, typename mode, padding_scheme padding, size_t key_size,
+    template <typename cipher, typename mode, padding_scheme padding, size_type key_size,
         typename ...other_ciphers, typename ...other_modes, padding_scheme ...other_paddings>
     requires Cipher<cipher, key_size> && (is_streamable (mode::Mode) || padding != padding::NO_PADDING)
     void test_block_cipher (
@@ -912,10 +912,10 @@ namespace crypto::cipher::block {
 
     };
 
-    template <size_t cipher_index, size_t mode_index, size_t key_index, size_t padding_index,
+    template <size_type cipher_index, size_type mode_index, size_type key_index, size_type padding_index,
         typename first_cipher, typename ...rest_ciphers,
         typename first_mode, typename ...rest_modes,
-        size_t first_key_size, size_t ...rest_key_sizes,
+        size_type first_key_size, size_type ...rest_key_sizes,
         padding_scheme first_padding, padding_scheme ...rest_paddings>
     void test_block_ciphers_for (
         const bytes &message,
@@ -962,7 +962,7 @@ namespace crypto::cipher::block {
         }
     };
 
-    template <typename ...all_ciphers, typename ...all_modes, size_t ...all_key_sizes, padding_scheme ...all_paddings>
+    template <typename ...all_ciphers, typename ...all_modes, size_type ...all_key_sizes, padding_scheme ...all_paddings>
     void test_block_ciphers (
         ciphers<all_ciphers...> c,
         modes<all_modes...> m,
@@ -995,7 +995,7 @@ namespace crypto::cipher::block {
     }
 
     // do nothing if the configuration is not valid.
-    template <typename cipher, typename mode, padding_scheme padding, size_t key_size,
+    template <typename cipher, typename mode, padding_scheme padding, size_type key_size,
         typename ...other_ciphers, typename ...other_modes, padding_scheme ...other_paddings>
     void test_block_cipher_writers (
         const symmetric_key<key_size> &k,
@@ -1004,7 +1004,7 @@ namespace crypto::cipher::block {
         modes<other_modes...> om,
         paddings<other_paddings...> op) {};
 
-    template <typename cipher, typename mode, padding_scheme padding, size_t key_size,
+    template <typename cipher, typename mode, padding_scheme padding, size_type key_size,
         typename ...other_ciphers, typename ...other_modes, padding_scheme ...other_paddings>
     requires Cipher<cipher, key_size> && (is_streamable (mode::Mode) || padding != padding::NO_PADDING)
     void test_block_cipher_writers (
@@ -1043,10 +1043,10 @@ namespace crypto::cipher::block {
 
     };
 
-    template <size_t cipher_index, size_t mode_index, size_t key_index, size_t padding_index,
+    template <size_type cipher_index, size_type mode_index, size_type key_index, size_type padding_index,
         typename first_cipher, typename ...rest_ciphers,
         typename first_mode, typename ...rest_modes,
-        size_t first_key_size, size_t ...rest_key_sizes,
+        size_type first_key_size, size_type ...rest_key_sizes,
         padding_scheme first_padding, padding_scheme ...rest_paddings>
     void test_block_cipher_writers_for (
         list<typical_message> msgs,
@@ -1092,7 +1092,7 @@ namespace crypto::cipher::block {
         }
     };
 
-    template <typename ...all_ciphers, typename ...all_modes, size_t ...all_key_sizes, padding_scheme ...all_paddings>
+    template <typename ...all_ciphers, typename ...all_modes, size_type ...all_key_sizes, padding_scheme ...all_paddings>
     void test_block_cipher_writers (
         ciphers<all_ciphers...> c,
         modes<all_modes...> m,
@@ -1133,20 +1133,20 @@ namespace crypto::cipher {
 
     using IV_sizes = std::index_sequence<24, 24, 8, 16, 32, 32, 16, 16, 16>;
 
-    template <typename alg, size_t key_size, typename IV>
+    template <typename alg, size_type key_size, typename IV>
     void stream_encrypt_and_decrypt (const cipher::symmetric_key<key_size> &key, const IV &iv, const bytes &message) {
         bytes decrypted = decrypt<alg> (key, iv, encrypt<alg> (key, iv, message));
         EXPECT_EQ (message, decrypted) << "tried to decrypt to " << message << " but got " << decrypted;
     }
 
-    template <typename alg, size_t key_size, typename IV>
+    template <typename alg, size_type key_size, typename IV>
     void test_stream_cipher (
         const symmetric_key<key_size> &k1,
         const symmetric_key<key_size> &k2,
         const IV &iv,
         const bytes &message) {}
 
-    template <typename alg, size_t key_size, typename IV>
+    template <typename alg, size_type key_size, typename IV>
     requires requires (const symmetric_key<key_size> &k, const IV &iv) {
         alg {k, iv};
     } void test_stream_cipher (
@@ -1160,8 +1160,8 @@ namespace crypto::cipher {
 
     }
 
-    template <size_t cipher_index, size_t key_index,
-        typename... cph, size_t ...key_sizes, size_t ...iv_sizes>
+    template <size_type cipher_index, size_type key_index,
+        typename... cph, size_type ...key_sizes, size_type ...iv_sizes>
     void test_stream_ciphers_for (ciphers<cph...> c, keys<key_sizes...> k, const bytes &msg, std::index_sequence<iv_sizes...> ivs) {
         if constexpr (cipher_index >= sizeof... (cph)) return;
         else if constexpr (key_index >= sizeof... (key_sizes))
@@ -1170,7 +1170,7 @@ namespace crypto::cipher {
 
             auto key = std::get<key_index> (k);
             using cipher = typename meta::get_type<cipher_index, cph...>::type;
-            constexpr static const size_t iv_size = meta::get_value<cipher_index, iv_sizes...>::value;
+            constexpr static const size_type iv_size = meta::get_value<cipher_index, iv_sizes...>::value;
 
             byte_array<iv_size> iv;
             std::copy (IV1.begin (), IV1.begin () + iv_size, iv.begin ());

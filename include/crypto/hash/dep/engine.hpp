@@ -2,8 +2,7 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
-#ifndef CRYPTO_HASH_CRYPTOPP_ENGINE
-#define CRYPTO_HASH_CRYPTOPP_ENGINE
+#pragma once
 
 #include "cryptopp/cryptlib.h"
 #include <crypto/hash.hpp>
@@ -16,19 +15,17 @@ namespace crypto::hash::CryptoPP {
     template <class Transform>
     requires std::derived_from<Transform, HashTransformation> && (Transform::BLOCKSIZE > 0)
     struct engine<Transform> : Transform {
-        constexpr static size_t DigestSize = Transform::DIGESTSIZE;
-        constexpr static size_t BlockSize = Transform::BLOCKSIZE;
+        constexpr static size_type DigestSize = Transform::DIGESTSIZE;
+        constexpr static size_type BlockSize = Transform::BLOCKSIZE;
         using Transform::Transform;
     };
 
     template <class Transform>
     requires std::derived_from<Transform, HashTransformation>
     struct engine<Transform> : Transform {
-        constexpr static size_t DigestSize = Transform::DIGESTSIZE;
+        constexpr static size_type DigestSize = Transform::DIGESTSIZE;
         using Transform::Transform;
     };
 
 }
-
-#endif
 

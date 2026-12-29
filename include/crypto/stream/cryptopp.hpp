@@ -29,7 +29,7 @@ namespace crypto::cipher::stream {
     template <std::derived_from<CryptoPP::StreamTransformation> cppstream>
     struct cryptopp_stream : data::reader<byte> {
         cppstream Stream;
-        void read (byte *, size_t) final override;
+        void read (byte *, size_type) final override;
         ~cryptopp_stream () noexcept (false) {}
     };
 
@@ -134,7 +134,7 @@ namespace crypto::cipher::stream {
 
 namespace crypto {
 
-    template <typename stream, size_t key_size, size_t iv_size> requires
+    template <typename stream, size_type key_size, size_type iv_size> requires
     std::derived_from<stream, CryptoPP::StreamTransformation> &&
     requires (
         const cipher::symmetric_key<key_size> &key,
@@ -145,7 +145,7 @@ namespace crypto {
         const cipher::initialization_vector<iv_size> &iv,
         const bytes &plaintext);
 
-    template <typename stream, size_t key_size, size_t iv_size> requires
+    template <typename stream, size_type key_size, size_type iv_size> requires
     std::derived_from<stream, CryptoPP::StreamTransformation> &&
     requires (
         const cipher::symmetric_key<key_size> &key,
@@ -157,7 +157,7 @@ namespace crypto {
         const bytes &ciphertext);
 
     // encrypt and decrypt are the same for stream ciphers.
-    template <typename stream, size_t key_size, size_t iv_size> requires
+    template <typename stream, size_type key_size, size_type iv_size> requires
     std::derived_from<stream, CryptoPP::StreamTransformation> &&
     requires (
         const cipher::symmetric_key<key_size> &key,
@@ -168,7 +168,7 @@ namespace crypto {
         const cipher::initialization_vector<iv_size> &iv,
         const bytes &plaintext);
 
-    template <typename stream, size_t key_size, size_t iv_size> requires
+    template <typename stream, size_type key_size, size_type iv_size> requires
     std::derived_from<stream, CryptoPP::StreamTransformation> &&
     requires (
         const cipher::symmetric_key<key_size> &key,
@@ -181,7 +181,7 @@ namespace crypto {
         return crypt<stream> (key, iv, plaintext);
     }
 
-    template <typename stream, size_t key_size, size_t iv_size> requires
+    template <typename stream, size_type key_size, size_type iv_size> requires
     std::derived_from<stream, CryptoPP::StreamTransformation> &&
     requires (
         const cipher::symmetric_key<key_size> &key,
@@ -194,7 +194,7 @@ namespace crypto {
         return crypt<stream> (key, iv, ciphertext);
     }
 
-    template <typename stream, size_t key_size, size_t iv_size> requires
+    template <typename stream, size_type key_size, size_type iv_size> requires
     std::derived_from<stream, CryptoPP::StreamTransformation> &&
     requires (
         const cipher::symmetric_key<key_size> &key,

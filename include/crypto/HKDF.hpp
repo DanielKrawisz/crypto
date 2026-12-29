@@ -16,7 +16,7 @@ namespace crypto {
         using PRK = cipher::symmetric_key<H::DigestSize>;
 
         // Extract pseudorandom key material from input keying material.
-        template <size_t key_size>
+        template <size_type key_size>
         static PRK extract (byte_slice ikm, const cipher::symmetric_key<key_size> &salt) {
             return HMAC<H> (salt, ikm);
         }
@@ -31,30 +31,30 @@ namespace crypto {
             return extract<H::DigestSize> (ikm, default_salt ());
         }
 
-        static bytestring<byte> expand (PRK prk, byte_slice info, std::size_t length);
+        static bytestring<byte> expand (PRK prk, byte_slice info, size_type length);
 
-        template <size_t key_size>
+        template <size_type key_size>
         HKDF (byte_slice ikm,
               const cipher::symmetric_key<key_size> &salt,
               byte_slice info,
-              std::size_t length): HKDF {extract (ikm, salt), info, length} {}
+              size_type length): HKDF {extract (ikm, salt), info, length} {}
 
         HKDF (byte_slice ikm,
               byte_slice info,
-              std::size_t length): HKDF {extract (ikm), info, length} {}
+              size_type length): HKDF {extract (ikm), info, length} {}
 
-        HKDF (PRK prk, byte_slice info, std::size_t length):
+        HKDF (PRK prk, byte_slice info, size_type length):
             Result {expand (prk, info, length)},
             It {Result.begin (), Result.end ()} {}
 
         bytestring<byte> Result;
         iterator_reader<bytestring<byte>::iterator> It;
 
-        void read (byte *b, size_t size) final override {
+        void read (byte *b, size_type size) final override {
             It.read (b, size);
         }
 
-        void skip (size_t size) final override {
+        void skip (size_type size) final override {
             It.skip (size);
         }
 
@@ -70,7 +70,7 @@ namespace crypto {
     bytestring<byte> HKDF<H>::expand (
         PRK prk,
         byte_slice info,
-        std::size_t length
+        size_type length
     ) {
         if (length > 255 * H::DigestSize)
             throw std::invalid_argument ("HKDF output too large");
@@ -79,7 +79,7 @@ namespace crypto {
             lazy_bytes_writer writer {result};
 
             std::vector<byte> previous;
-            std::size_t written = 0;
+            size_type written = 0;
 
             for (byte counter = 1; written < length; ++counter) {
                 bytestring<byte> input;
@@ -93,7 +93,7 @@ namespace crypto {
                 previous.resize (H::DigestSize);
                 std::copy (dig.begin (), dig.end (), previous.begin ());
 
-                std::size_t n = std::min (
+                size_type n = std::min (
                     H::DigestSize,
                     length - written);
 

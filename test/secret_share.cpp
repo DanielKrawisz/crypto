@@ -19,7 +19,7 @@ namespace crypto {
         for (byte total = 1; total <= 5; total++) for (byte threshold = 1; threshold <= total; threshold++) {
 
             // generate random share of a random size
-            bytes message = read (random, std::uniform_int_distribution<size_t> (3, 10) (random));
+            bytes message = read (random, std::uniform_int_distribution<size_type> (3, 10) (random));
             
             // split share 
             cross<crypto::secret_share> shares = crypto::secret_share_split (random, message, total, threshold);

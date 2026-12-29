@@ -2,8 +2,7 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
-#ifndef CRYPTO_HASH_BITCOIN
-#define CRYPTO_HASH_BITCOIN
+#pragma once
 
 #include <crypto/hash/SHA2.hpp>
 #include <crypto/hash/RIPEMD.hpp>
@@ -32,12 +31,12 @@ namespace crypto::hash {
 
         SHA2<32> Engine;
         
-        constexpr static size_t DigestSize = 20;
-        constexpr static size_t BlockSize = 64;
+        constexpr static size_type DigestSize = 20;
+        constexpr static size_type BlockSize = 64;
         
         Bitcoin () : Engine {} {}
         
-        Bitcoin<20> &Update (const byte *b, size_t x) {
+        Bitcoin<20> &Update (const byte *b, size_type x) {
             Engine.Update (b, x);
             return *this;
         }
@@ -59,12 +58,12 @@ namespace crypto::hash {
         
         SHA2<32> Engine;
         
-        constexpr static size_t DigestSize = 32;
-        constexpr static size_t BlockSize = 64;
+        constexpr static size_type DigestSize = 32;
+        constexpr static size_type BlockSize = 64;
         
         Bitcoin () : Engine {} {}
         
-        Bitcoin<32> &Update (const byte *b, size_t x) {
+        Bitcoin<32> &Update (const byte *b, size_type x) {
             Engine.Update (b, x);
             return *this;
         }
@@ -96,7 +95,4 @@ namespace crypto {
         return hash::calculate<hash::Bitcoin<32>> (b);
     }
 }
-
-#endif
-
 

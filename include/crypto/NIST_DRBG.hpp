@@ -24,7 +24,7 @@ namespace crypto::NIST {
     template <typename engine> concept DRBG =
         random::DRBG<engine> && requires (byte_slice seed, byte_slice nonce, byte_slice personalization) {
             engine {seed, personalization, nonce};
-        } && requires (engine &drbg, byte *b, size_t size, byte_slice additional) {
+        } && requires (engine &drbg, byte *b, size_type size, byte_slice additional) {
             { drbg.generate (b, size, additional) };
             { drbg.generate (b, size) };
         } && requires (engine &drbg, byte_slice seed, byte_slice additional) {
@@ -37,7 +37,7 @@ namespace crypto::NIST {
     // the entropy source does not need to be as strong as the seed.
     template <DRBG drbg> struct auto_generate_with_additional_entropy : drbg {
         data::random::source &GenerateEntropy;
-        constexpr const static size_t MinEntropyLength = drbg::MinEntropyLength;
+        constexpr const static size_type MinEntropyLength = drbg::MinEntropyLength;
 
         auto_generate_with_additional_entropy (
             byte_slice entropy,
@@ -47,7 +47,7 @@ namespace crypto::NIST {
         drbg {entropy, nonce, personalization},
         GenerateEntropy {autogen} {}
 
-        void read (byte *b, size_t x) final override {
+        void read (byte *b, size_type x) final override {
             this->generate (b, x, data::read (GenerateEntropy, MinEntropyLength));
         }
 
@@ -72,58 +72,58 @@ namespace crypto::NIST {
 
     // Strengths of approved algorithms, as defined by NIST.
     // possible strengths are 112, 128, 192, and 256
-    template <typename H, auto ...> constexpr size_t strength ();
+    template <typename H, auto ...> constexpr size_type strength ();
 
-    template <> constexpr size_t inline strength<hash::SHA1> () {
+    template <> constexpr size_type inline strength<hash::SHA1> () {
         return 128;
     }
 
-    template <> constexpr size_t inline strength<hash::SHA2_224> () {
+    template <> constexpr size_type inline strength<hash::SHA2_224> () {
         return 112;
     }
 
-    template <> constexpr size_t inline strength<hash::SHA2_256> () {
+    template <> constexpr size_type inline strength<hash::SHA2_256> () {
         return 128;
     }
 
-    template <> constexpr size_t inline strength<hash::SHA2_384> () {
+    template <> constexpr size_type inline strength<hash::SHA2_384> () {
         return 192;
     }
 
-    template <> constexpr size_t inline strength<hash::SHA2_512> () {
+    template <> constexpr size_type inline strength<hash::SHA2_512> () {
         return 256;
     }
 
-    template <> constexpr size_t inline strength<cipher::block::TDEA3, size_t {21}> () {
+    template <> constexpr size_type inline strength<cipher::block::TDEA3, size_type {21}> () {
         return 112;
     }
 
-    template <> constexpr size_t inline strength<cipher::block::AES, size_t {16}> () {
+    template <> constexpr size_type inline strength<cipher::block::AES, size_type {16}> () {
         return 128;
     }
 
-    template <> constexpr size_t inline strength<cipher::block::AES, size_t {24}> () {
+    template <> constexpr size_type inline strength<cipher::block::AES, size_type {24}> () {
         return 192;
     }
 
-    template <> constexpr size_t inline strength<cipher::block::AES, size_t {32}> () {
+    template <> constexpr size_type inline strength<cipher::block::AES, size_type {32}> () {
         return 256;
     }
 
     // in the documentation, these are given in bits, but we have them in bytes (8 bits).
-    constexpr const static size_t MaxEntropyLength = size_t (1) << 32;
-    constexpr const static size_t MaxBytesPerRequest = size_t (1) << 16;
-    constexpr const static size_t MaxRequestsPerReseed = size_t (1) << 48;
+    constexpr const static size_type MaxEntropyLength = size_type (1) << 32;
+    constexpr const static size_type MaxBytesPerRequest = size_type (1) << 16;
+    constexpr const static size_type MaxRequestsPerReseed = size_type (1) << 48;
 
     // base class for NIST drbgs (except CTR_DRBG with no derivation function).
     template <Approved X, auto ...P> struct NIST_DRBG : random::generator {
 
-        constexpr const static size_t MaxStrength = strength<X, P...> ();
-        constexpr const static size_t MinEntropyLength = MaxStrength >> 3;
+        constexpr const static size_type MaxStrength = strength<X, P...> ();
+        constexpr const static size_type MinEntropyLength = MaxStrength >> 3;
 
-        virtual void generate (byte *b, size_t x, byte_slice additional = {}) = 0;
+        virtual void generate (byte *b, size_type x, byte_slice additional = {}) = 0;
 
-        void read (byte *b, size_t x) override {
+        void read (byte *b, size_type x) override {
             generate (b, x);
         }
 
@@ -146,7 +146,7 @@ namespace crypto::NIST {
 
     // Hash_DRBG derivation function.
     template <hash::Engine H, uint32_big bits>
-    static math::ubound_big<size_t (bits / 8), byte> Hash_df (byte_slice);
+    static math::ubound_big<size_type (bits / 8), byte> Hash_df (byte_slice);
 
     // allowed hash engines are SHA1, SHA2-224, SHA2-256, SHA2-384, and SHA2-512
     template <hash::Engine H> struct Hash_DRBG : NIST_DRBG<H> {
@@ -155,18 +155,18 @@ namespace crypto::NIST {
 
         void reseed (byte_slice entropy, byte_slice additional = {}) final override;
 
-        void generate (byte *b, size_t x, byte_slice additional = {}) final override;
+        void generate (byte *b, size_type x, byte_slice additional = {}) final override;
 
         ~Hash_DRBG () {}
 
         constexpr const static uint32_big SeedBits = H::DigestSize > 32 ? 888 : 440;
 
     private:
-        constexpr const static size_t Length = size_t (SeedBits / 8);
+        constexpr const static size_type Length = size_type (SeedBits / 8);
 
         struct Hash;
 
-        void Hashgen (byte *, size_t);
+        void Hashgen (byte *, size_type);
 
         Hash::digest V;
         Hash::digest C;
@@ -179,14 +179,14 @@ namespace crypto::NIST {
 
         HMAC_DRBG (byte_slice entropy, byte_slice nonce = {}, byte_slice personalization = {});
 
-        void generate (byte *b, size_t x, byte_slice additional = {}) final override;
+        void generate (byte *b, size_type x, byte_slice additional = {}) final override;
 
         void reseed (byte_slice entropy, byte_slice additional = {}) final override;
 
         ~HMAC_DRBG () {}
 
     private:
-        constexpr const static size_t Length = H::DigestSize;
+        constexpr const static size_type Length = H::DigestSize;
 
         hash::digest<Length> Key;
         hash::digest<Length> V;
@@ -196,9 +196,9 @@ namespace crypto::NIST {
         uint32 ReseedCounter;
     };
 
-    template <size_t key_size, cipher::block::Cipher<key_size> C, endian r = endian::big>
+    template <size_type key_size, cipher::block::Cipher<key_size> C, endian r = endian::big>
     struct CTR_base : NIST_DRBG<C, key_size> {
-        constexpr const static size_t SeedLength = C::BlockSize + (Same<C, cipher::block::TDEA3> ? 21 : key_size);
+        constexpr const static size_type SeedLength = C::BlockSize + (Same<C, cipher::block::TDEA3> ? 21 : key_size);
 
         math::ubound<r, C::BlockSize, byte> V;
         cipher::symmetric_key<key_size> Key;
@@ -208,16 +208,16 @@ namespace crypto::NIST {
 
         virtual byte_array<SeedLength> df (byte_slice b) = 0;
 
-        void generate (byte *result, size_t remaining, byte_slice additional = {}) final override;
+        void generate (byte *result, size_type remaining, byte_slice additional = {}) final override;
 
     protected:
         CTR_base (): V {}, Key {}, ReseedCounter {0} {}
     };
 
-    template <size_t key_size, cipher::block::Cipher<key_size> C, bool df = true, endian r = endian::big>
+    template <size_type key_size, cipher::block::Cipher<key_size> C, bool df = true, endian r = endian::big>
     struct CTR_DRBG;
 
-    template <size_t key_size, cipher::block::Cipher<key_size> C, endian r>
+    template <size_type key_size, cipher::block::Cipher<key_size> C, endian r>
     struct CTR_DRBG<key_size, C, true, r> : CTR_base<key_size, C, r> {
         using CTR = CTR_base<key_size, C, r>;
 
@@ -239,7 +239,7 @@ namespace crypto::NIST {
 
     struct insufficient_entropy : exception::base<insufficient_entropy> {};
 
-    template <size_t key_size, cipher::block::Cipher<key_size> C, endian r>
+    template <size_type key_size, cipher::block::Cipher<key_size> C, endian r>
     struct CTR_DRBG<key_size, C, false, r> : CTR_base<key_size, C, r> {
         using CTR = CTR_base<key_size, C, r>;
 
@@ -316,7 +316,7 @@ namespace crypto::NIST {
         ReseedCounter = 1;
     }
 
-    template <size_t key_size, cipher::block::Cipher<key_size> C, endian r>
+    template <size_type key_size, cipher::block::Cipher<key_size> C, endian r>
     CTR_DRBG<key_size, C, true, r>::CTR_DRBG (byte_slice entropy, byte_slice nonce, byte_slice personalization):
     CTR {} {
 
@@ -373,7 +373,7 @@ namespace crypto::NIST {
         ReseedCounter = 1;
     }
 
-    template <size_t key_size, cipher::block::Cipher<key_size> C, endian r>
+    template <size_type key_size, cipher::block::Cipher<key_size> C, endian r>
     void CTR_DRBG<key_size, C, true, r>::reseed (byte_slice entropy, byte_slice additional) {
 
         if (entropy.size () < this->MinEntropyLength)
@@ -395,7 +395,7 @@ namespace crypto::NIST {
         using digest = math::ubound_big<Length, byte>;
         Hash (digest &d): Digest {d} {}
 
-        void write (const byte *b, size_t size) final override {
+        void write (const byte *b, size_type size) final override {
             Engine.Update (b, size);
         }
 
@@ -410,7 +410,7 @@ namespace crypto::NIST {
     };
 
     template <hash::Engine H>
-    void Hash_DRBG<H>::generate (byte *b, size_t size, byte_slice additional) {
+    void Hash_DRBG<H>::generate (byte *b, size_type size, byte_slice additional) {
 
         if (additional.size () > MaxEntropyLength)
             throw exception {} << "Max length exceeded for additional information to generate from Hash_DRBG";
@@ -430,7 +430,7 @@ namespace crypto::NIST {
     }
 
     template <hash::Engine H>
-    void HMAC_DRBG<H>::generate (byte *b, size_t size, byte_slice additional) {
+    void HMAC_DRBG<H>::generate (byte *b, size_type size, byte_slice additional) {
 
         if (additional.size () > MaxEntropyLength)
             throw exception {} << "Max length exceeded for additional information to generate from Hash_DRBG";
@@ -455,8 +455,8 @@ namespace crypto::NIST {
 
     }
 
-    template <size_t key_size, cipher::block::Cipher<key_size> C, endian r>
-    void CTR_base<key_size, C, r>::generate (byte *result, size_t remaining, byte_slice additional) {
+    template <size_type key_size, cipher::block::Cipher<key_size> C, endian r>
+    void CTR_base<key_size, C, r>::generate (byte *result, size_type remaining, byte_slice additional) {
         if (additional.size () > MaxEntropyLength)
             throw exception {} << "Max length exceeded for additional information to generate from Hash_DRBG";
 
@@ -473,7 +473,7 @@ namespace crypto::NIST {
             V++;
             byte_array<C::BlockSize> output_block;
             C::encrypt (output_block, Key, V);
-            size_t bytes_to_copy = std::min (remaining, C::BlockSize);
+            size_type bytes_to_copy = std::min (remaining, C::BlockSize);
             std::copy (output_block.begin (), output_block.begin () + bytes_to_copy, result);
             result += bytes_to_copy;
             remaining -= bytes_to_copy;
@@ -486,20 +486,20 @@ namespace crypto::NIST {
     }
 
     template <hash::Engine H>
-    void Hash_DRBG<H>::Hashgen (byte *b, size_t bytes_requested) {
+    void Hash_DRBG<H>::Hashgen (byte *b, size_type bytes_requested) {
         iterator_writer w {b, b + bytes_requested};
 
         auto data = V;
         while (w.End - w.Begin > 0) {
             auto dig = hash::calculate<H> (data);
             ++data;
-            w.write (dig.data (), std::min (size_t (w.End - w.Begin), dig.size ()));
+            w.write (dig.data (), std::min (size_type (w.End - w.Begin), dig.size ()));
         }
     }
 
     template <hash::Engine H, uint32_big bits>
-    math::ubound_big<size_t (bits / 8), byte> Hash_df (byte_slice b) {
-        constexpr static const size_t length = size_t (bits / 8);
+    math::ubound_big<size_type (bits / 8), byte> Hash_df (byte_slice b) {
+        constexpr static const size_type length = size_type (bits / 8);
         math::ubound_big<length, byte> result;
         iterator_writer w {result.begin (), result.end ()};
 
@@ -507,7 +507,7 @@ namespace crypto::NIST {
         while (w.End - w.Begin > 0) {
             auto dig = hash::write<H> (counter, bits, b);
             counter++;
-            w.write (dig.data (), std::min (size_t (w.End - w.Begin), dig.size ()));
+            w.write (dig.data (), std::min (size_type (w.End - w.Begin), dig.size ()));
         }
 
         return result;
@@ -532,15 +532,15 @@ namespace crypto::NIST {
         V = MAC::calculate<MAC::HMAC<H>> (Key, V);
     }
 
-    template <size_t key_size, cipher::block::Cipher<key_size> C, endian r>
+    template <size_type key_size, cipher::block::Cipher<key_size> C, endian r>
     struct CTR_DRBG<key_size, C, true, r>::BCC_writer final : data::writer<byte> {
         using digest = hash::digest<C::BlockSize>;
         digest &Output;
         cipher::symmetric_key<key_size> Key;
-        size_t Index;
+        size_type Index;
 
         BCC_writer (digest &d);
-        void write (const byte *b, size_t remaining) final override;
+        void write (const byte *b, size_type remaining) final override;
 
         // pad and write to Digest.
         ~BCC_writer ();
@@ -548,9 +548,9 @@ namespace crypto::NIST {
 
     // NOTE: this function uses encryption in CTR mode.
     // TODO make it work with what we already have for encryption.
-    template <size_t key_size, cipher::block::Cipher<key_size> C, endian r>
+    template <size_type key_size, cipher::block::Cipher<key_size> C, endian r>
     void CTR_base<key_size, C, r>::update (const byte_array<SeedLength> &provided) {
-        size_t remaining = SeedLength;
+        size_type remaining = SeedLength;
 
         byte_array<SeedLength> Temp;
         auto temp = Temp.data ();
@@ -558,7 +558,7 @@ namespace crypto::NIST {
             V++;
             byte_array<C::BlockSize> output_block;
             C::encrypt (output_block, Key, V);
-            size_t bytes_to_copy = std::min (remaining, C::BlockSize);
+            size_type bytes_to_copy = std::min (remaining, C::BlockSize);
             std::copy (output_block.begin (), output_block.begin () + bytes_to_copy, temp);
             temp += bytes_to_copy;
             remaining -= bytes_to_copy;
@@ -570,7 +570,7 @@ namespace crypto::NIST {
     }
 
     // input is required to be a multiple of block size.
-    template <size_t key_size, cipher::block::Cipher<key_size> C, endian r>
+    template <size_type key_size, cipher::block::Cipher<key_size> C, endian r>
     byte_array<CTR_DRBG<key_size, C, true, r>::CTR::SeedLength>
     CTR_DRBG<key_size, C, true, r>::df (byte_slice input) {
 
@@ -579,7 +579,7 @@ namespace crypto::NIST {
 
         {
 
-            size_t remaining = CTR::SeedLength;
+            size_type remaining = CTR::SeedLength;
             std::vector<byte> Temp (remaining);
             auto temp = Temp.data ();
 
@@ -591,7 +591,7 @@ namespace crypto::NIST {
                     uint32_big {static_cast<uint32> (input.size ())},
                     uint32_big {static_cast<uint32> (CTR::SeedLength)}, input);
 
-                size_t bytes_to_copy = remaining > C::BlockSize ? C::BlockSize : remaining;
+                size_type bytes_to_copy = remaining > C::BlockSize ? C::BlockSize : remaining;
                 std::copy (bcc.begin (), bcc.begin () + bytes_to_copy, temp);
                 remaining -= bytes_to_copy;
                 if (remaining == 0) break;
@@ -604,14 +604,14 @@ namespace crypto::NIST {
 
         }
 
-        size_t remaining = CTR::SeedLength;
+        size_type remaining = CTR::SeedLength;
         byte_array<CTR::SeedLength> Result;
         auto result = Result.data ();
 
         while (true) {
             C::encrypt (X, K, X);
 
-            size_t bytes_to_copy = remaining > C::BlockSize ? C::BlockSize : remaining;
+            size_type bytes_to_copy = remaining > C::BlockSize ? C::BlockSize : remaining;
             std::copy (X.begin (), X.begin () + bytes_to_copy, result);
             remaining -= bytes_to_copy;
             if (remaining == 0) return Result;
@@ -619,15 +619,15 @@ namespace crypto::NIST {
         }
     }
 
-    template <size_t key_size, cipher::block::Cipher<key_size> C, endian r>
+    template <size_type key_size, cipher::block::Cipher<key_size> C, endian r>
     CTR_DRBG<key_size, C, true, r>::BCC_writer::BCC_writer (digest &d) :
     Output {d}, Key {}, Index {0} {
         Output = digest {};
         for (int i = 0; i < key_size; i++) Key[i] = i;
     }
 
-    template <size_t key_size, cipher::block::Cipher<key_size> C, endian r>
-    void CTR_DRBG<key_size, C, true, r>::BCC_writer::write (const byte *b, size_t remaining) {
+    template <size_type key_size, cipher::block::Cipher<key_size> C, endian r>
+    void CTR_DRBG<key_size, C, true, r>::BCC_writer::write (const byte *b, size_type remaining) {
 
         while (remaining >= C::BlockSize - Index) {
 
@@ -673,7 +673,7 @@ namespace crypto::NIST {
     }
 
     // pad and write to Digest.
-    template <size_t key_size, cipher::block::Cipher<key_size> C, endian r>
+    template <size_type key_size, cipher::block::Cipher<key_size> C, endian r>
     CTR_DRBG<key_size, C, true, r>::BCC_writer::~BCC_writer () {
         cipher::block::pad<cipher::block::padding::ONE_AND_ZEROS_PADDING> {}.write (*this, C::BlockSize, Index);
     }

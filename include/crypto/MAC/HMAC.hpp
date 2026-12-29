@@ -13,8 +13,8 @@ namespace crypto::MAC {
     template <hash::Engine engine>
     requires requires { engine::BlockSize; }
     struct HMAC {
-        constexpr static size_t BlockSize = engine::BlockSize;
-        constexpr static size_t DigestSize = engine::DigestSize;
+        constexpr static size_type BlockSize = engine::BlockSize;
+        constexpr static size_type DigestSize = engine::DigestSize;
 
     private:
         byte ipad[BlockSize];
@@ -23,7 +23,7 @@ namespace crypto::MAC {
         engine inner;
         engine outer;
 
-        template <size_t key_size>
+        template <size_type key_size>
         void pads_from_key (slice<const byte, key_size> key);
 
         void initialize () {
@@ -32,13 +32,13 @@ namespace crypto::MAC {
         }
 
     public:
-        template <size_t key_size>
+        template <size_type key_size>
         HMAC (const cipher::symmetric_key<key_size> &key) {
             pads_from_key<key_size> (key);
             initialize ();
         }
 
-        HMAC &Update (const byte *b, size_t x) {
+        HMAC &Update (const byte *b, size_type x) {
             inner.Update (b, x);
             return *this;
         }
@@ -62,7 +62,7 @@ namespace crypto::MAC {
 
 namespace crypto {
 
-    template <hash::Engine engine, size_t key_size>
+    template <hash::Engine engine, size_type key_size>
     requires requires { engine::BlockSize; }
     auto inline HMAC (const cipher::symmetric_key<key_size> &key, byte_slice data) {
         return MAC::calculate<MAC::HMAC<engine>> (key, data);
@@ -74,7 +74,7 @@ namespace crypto::MAC {
 
     template <hash::Engine engine>
     requires requires { engine::BlockSize; }
-    template <size_t key_size>
+    template <size_type key_size>
     void HMAC<engine>::pads_from_key (slice<const byte, key_size> key) {
         byte K[BlockSize];
 

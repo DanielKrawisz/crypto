@@ -2,8 +2,7 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
-#ifndef CRYPTO_STREAM_CYPHER
-#define CRYPTO_STREAM_CYPHER
+#pragma once
 
 #include <data/bytes.hpp>
 #include <data/arithmetic/complementary.hpp>
@@ -13,7 +12,7 @@ namespace crypto::cipher::stream {
     // a block cipher mode takes a cipher to produce
     // a procedure that can be replied repeatedly to
     // encrypt or decrypt a whole message.
-    template <typename cipher, size_t key_size> concept Cipher = requires (cipher &y, symmetric_key<key_size> k) {
+    template <typename cipher, size_type key_size> concept Cipher = requires (cipher &y, symmetric_key<key_size> k) {
         { y.stream (k) } -> std::derived_from<data::reader<byte>>;
     };
 
@@ -29,5 +28,3 @@ namespace crypto::cipher::stream {
     }
 
 }
-
-#endif

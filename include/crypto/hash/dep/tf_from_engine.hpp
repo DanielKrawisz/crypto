@@ -2,8 +2,7 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
-#ifndef CRYPTO_HASH_CRYPTOPP_TF_FROM_ENGINE
-#define CRYPTO_HASH_CRYPTOPP_TF_FROM_ENGINE
+#pragma once
 
 #include "cryptopp/cryptlib.h"
 
@@ -18,7 +17,7 @@ namespace crypto::hash::CryptoPP {
 
         engine Engine;
 
-        void Update (const byte *input, size_t length) override {
+        void Update (const byte *input, size_type length) override {
             Engine.Update (input, length);
         }
 
@@ -30,7 +29,7 @@ namespace crypto::hash::CryptoPP {
             return BLOCKSIZE;
         }
 
-        void TruncatedFinal (byte *digest, size_t digestSize) override {
+        void TruncatedFinal (byte *digest, size_type digestSize) override {
             if (digestSize < DIGESTSIZE) {
                 byte fin[DIGESTSIZE];
                 Engine.Final (fin);
@@ -56,5 +55,3 @@ namespace crypto::hash::CryptoPP {
         tf_from_engine &operator = (tf_from_engine &&) = delete;
     };
 }
-
-#endif

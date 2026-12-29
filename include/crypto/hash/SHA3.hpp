@@ -2,8 +2,7 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
-#ifndef CRYPTO_HASH_FUNCTIONS
-#define CRYPTO_HASH_FUNCTIONS
+#pragma once
 
 #include <data/hash.hpp>
 
@@ -71,6 +70,4 @@ namespace crypto {
     }
 
 }
-
-#endif
 

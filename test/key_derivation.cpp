@@ -256,7 +256,7 @@ namespace crypto::cipher {
                 "000102030405060708090a0b0c"});
             auto info = bytes (encoding::hex::string {
                 "f0f1f2f3f4f5f6f7f8f9"});
-            size_t len = 42;
+            size_type len = 42;
             auto PRK = byte_array<32> (encoding::hex::fixed<32> {
                 "077709362c2e32df0ddc3f0dc47bba6390b6c73bb50f9c3122ec844ad7c2b3e5"});
             auto OKM = bytes (encoding::hex::string {
@@ -290,7 +290,7 @@ namespace crypto::cipher {
                 "d0d1d2d3d4d5d6d7d8d9dadbdcdddedf"
                 "e0e1e2e3e4e5e6e7e8e9eaebecedeeef"
                 "f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff"});
-            size_t len = 82;
+            size_type len = 82;
             auto PRK = byte_array<32> (encoding::hex::fixed<32> {
                 "06a6b88c5853361a06104c9ceb35b45c"
                 "ef760014904671014a193f40c15fc244"});
@@ -313,7 +313,7 @@ namespace crypto::cipher {
                 "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b"});
             auto salt = byte_array<0> (encoding::hex::fixed<0> {""});
             auto info = bytes (encoding::hex::string {""});
-            size_t len = 42;
+            size_type len = 42;
             auto PRK = byte_array<32> (encoding::hex::fixed<32> {
                 "19ef24a32c717b167f33a91d6f648bdf"
                 "96596776afdb6377ac434c1c293ccb04"});
@@ -335,7 +335,7 @@ namespace crypto::cipher {
                 "000102030405060708090a0b0c"});
             auto info = bytes (encoding::hex::string {
                 "f0f1f2f3f4f5f6f7f8f9"});
-            size_t len = 42;
+            size_type len = 42;
             auto PRK = byte_array<20> (encoding::hex::fixed<20> {
                 "9b6c18c432a7bf8f0e71c8eb88f4b30baa2ba243"});
             auto OKM = bytes (encoding::hex::string {
@@ -368,7 +368,7 @@ namespace crypto::cipher {
                 "d0d1d2d3d4d5d6d7d8d9dadbdcdddedf"
                 "e0e1e2e3e4e5e6e7e8e9eaebecedeeef"
                 "f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff"});
-            size_t len = 82;
+            size_type len = 82;
             auto PRK = byte_array<20> (encoding::hex::fixed<20> {
                 "8adae09a2a307059478d309b26c4115a224cfaf6"});
             auto OKM = bytes (encoding::hex::string {
@@ -390,7 +390,7 @@ namespace crypto::cipher {
                 "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b"});
             auto salt = byte_array<0> (encoding::hex::fixed<0> {""});
             auto info = bytes (encoding::hex::string {""});
-            size_t len = 42;
+            size_type len = 42;
             auto PRK = byte_array<20> (encoding::hex::fixed<20> {
                 "da8c8a73c7fa77288ec6f5e7c297786aa0d32d01"});
             auto OKM = bytes (encoding::hex::string {
@@ -407,7 +407,7 @@ namespace crypto::cipher {
             auto IKM = bytes (encoding::hex::string {
                 "0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c"});
             auto info = bytes (encoding::hex::string {""});
-            size_t len = 42;
+            size_type len = 42;
             auto PRK = byte_array<20> (encoding::hex::fixed<20> {
                 "2adccada18779e7c2077ad2eb19d3f3e731385dd"});
             auto OKM = bytes (encoding::hex::string {
