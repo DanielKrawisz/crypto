@@ -2,8 +2,10 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
-#ifndef CRYPTO_BLOCK_MODE
-#define CRYPTO_BLOCK_MODE
+
+
+
+#pragma once
 
 #include <data/arithmetic/complementary.hpp>
 #include <data/integral.hpp>
@@ -807,4 +809,4 @@ namespace crypto::cipher::block {
 
 }
 
-#endif
+

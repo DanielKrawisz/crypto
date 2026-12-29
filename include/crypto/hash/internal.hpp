@@ -2,8 +2,10 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
-#ifndef CRYPTO_HASH_GENERAL
-#define CRYPTO_HASH_GENERAL
+
+
+
+#pragma once
 
 #include <data/hash.hpp>
 #include <data/integral.hpp>
@@ -42,4 +44,4 @@ namespace data {
     uint128_little MurmurHash3_x64_128 (string_view, uint32 seed);
 }
 
-#endif
+

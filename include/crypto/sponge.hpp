@@ -2,8 +2,10 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
-#ifndef DATA_CRYPTO_SPONGE
-#define DATA_CRYPTO_SPONGE
+
+
+
+#pragma once
 
 #include <data/string.hpp>
 #include <data/bytes.hpp>
@@ -132,4 +134,4 @@ namespace data::crypto::sponge {
 
 }
 
-#endif
+

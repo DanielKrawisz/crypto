@@ -2,8 +2,10 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
-#ifndef CRYPTO_MAC_CMAC
-#define CRYPTO_MAC_CMAC
+
+
+
+#pragma once
 
 #include <crypto/cipher.hpp>
 #include <crypto/block/cipher.hpp>
@@ -176,5 +178,5 @@ namespace crypto::MAC {
 
 }
 
-#endif
+
 

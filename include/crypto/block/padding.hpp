@@ -2,8 +2,10 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
-#ifndef CRYPTO_BLOCK_PADDING
-#define CRYPTO_BLOCK_PADDING
+
+
+
+#pragma once
 
 #include <cryptopp/filters.h>
 
@@ -141,4 +143,4 @@ namespace crypto::cipher::block {
 
 }
 
-#endif
+
