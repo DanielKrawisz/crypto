@@ -368,7 +368,7 @@ namespace crypto::NIST {
         if (additional.size () > MaxEntropyLength)
             throw exception {} << "Max length exceeded for additional information to reseed Hash_DRBG";
 
-        update (write<bytes> (entropy, additional));
+        update (data::write<bytes> (entropy, additional));
 
         ReseedCounter = 1;
     }
@@ -385,7 +385,7 @@ namespace crypto::NIST {
         if (additional.size () > MaxEntropyLength)
             throw exception {} << "Max length exceeded for additional information to reseed Hash_DRBG";
 
-        this->update (df (write<bytes> (entropy, additional)));
+        this->update (df (data::write<bytes> (entropy, additional)));
 
         this->ReseedCounter = 1;
     }
@@ -440,7 +440,7 @@ namespace crypto::NIST {
 
         if (additional.size () > 0) update (additional);
 
-        bytes result = write<bytes> ([this, size] (auto &&w) {
+        bytes result = data::write<bytes> ([this, size] (auto &&w) {
             do {
                 this->V = MAC::calculate<MAC::HMAC<H>> (this->Key, this->V);
                 w << this->V;
@@ -487,7 +487,7 @@ namespace crypto::NIST {
 
     template <hash::Engine H>
     void Hash_DRBG<H>::Hashgen (byte *b, size_type bytes_requested) {
-        iterator_writer w {b, b + bytes_requested};
+        data::iterator_writer w {b, b + bytes_requested};
 
         auto data = V;
         while (w.End - w.Begin > 0) {
@@ -501,7 +501,7 @@ namespace crypto::NIST {
     math::ubound_big<size_type (bits / 8), byte> Hash_df (byte_slice b) {
         constexpr static const size_type length = size_type (bits / 8);
         math::ubound_big<length, byte> result;
-        iterator_writer w {result.begin (), result.end ()};
+        data::iterator_writer w {result.begin (), result.end ()};
 
         byte counter {1};
         while (w.End - w.Begin > 0) {
@@ -638,7 +638,7 @@ namespace crypto::NIST {
 #pragma GCC diagnostic ignored "-Warray-bounds"
 #pragma GCC diagnostic ignored "-Wstringop-overflow"
 
-            arithmetic::bit_xor<byte> (Output.begin () + Index, Output.end (), b, Output.data () + Index);
+            data::arithmetic::bit_xor<byte> (Output.begin () + Index, Output.end (), b, Output.data () + Index);
 
 #pragma GCC diagnostic pop
 
@@ -652,7 +652,7 @@ namespace crypto::NIST {
 
                 if (remaining < C::BlockSize) break;
 
-                arithmetic::bit_xor<byte> (Output.begin (), Output.end (), b, Output.data ());
+                data::arithmetic::bit_xor<byte> (Output.begin (), Output.end (), b, Output.data ());
 
                 remaining -= C::BlockSize;
                 b += C::BlockSize;
@@ -665,7 +665,7 @@ namespace crypto::NIST {
 #pragma GCC diagnostic ignored "-Warray-bounds"
 #pragma GCC diagnostic ignored "-Wstringop-overflow"
 
-        arithmetic::bit_xor<byte> (Output.begin () + Index, Output.begin () + Index + remaining, b, Output.data () + Index);
+        data::arithmetic::bit_xor<byte> (Output.begin () + Index, Output.begin () + Index + remaining, b, Output.data () + Index);
 
 #pragma GCC diagnostic pop
 

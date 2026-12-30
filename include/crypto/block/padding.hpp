@@ -58,7 +58,7 @@ namespace crypto::cipher::block {
         void complete ();
     };
 
-    struct remove_padding_reader final : in_session<byte> {
+    struct remove_padding_reader final : data::in_session<byte> {
         in_session<byte> &Previous;
 
         size_type BlockSize;
@@ -85,7 +85,7 @@ namespace crypto::cipher::block {
     }
 
     bytes inline add_padding (padding_scheme scheme, size_type block_size, const bytes &msg) {
-        return build_with<bytes, lazy_bytes_writer> ([&](auto &&w){
+        return data::build_with<bytes, data::lazy_bytes_writer> ([&](auto &&w){
             add_padding_writer pp {w, block_size, scheme};
             pp << msg;
         });

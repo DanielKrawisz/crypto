@@ -6,6 +6,7 @@
 #include <crypto/hash/RIPEMD.hpp>
 
 namespace crypto {
+
     void RIPEMD_test_case (std::string test, string dig) {
         EXPECT_EQ (crypto::RIPEMD_160 (test), hash::digest<20> {dig});
         EXPECT_EQ (hash::calculate<crypto::hash::RIPEMD<20>> (test), hash::digest<20> {dig});

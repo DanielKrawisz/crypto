@@ -8,6 +8,5 @@
 
 namespace crypto {
     using namespace data::crypto;
-    using namespace data;
 }
 

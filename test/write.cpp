@@ -21,13 +21,13 @@ namespace crypto::hash {
         EXPECT_NO_THROW (write<MD5> ());
         EXPECT_NO_THROW ((write<MD5> (byte (0x76))));
         EXPECT_NO_THROW ((write<MD5> (byte (0x76), byte (0x01))));
-        EXPECT_NO_THROW ((write<MD5> (byte (0x76), uint32_little (12))));
+        EXPECT_NO_THROW ((write<MD5> (byte (0x76), data::uint32_little (12))));
 
         // write to bytes with function
         EXPECT_NO_THROW (write<MD5> ([](auto &&w) {}));
         EXPECT_NO_THROW ((write<MD5> ([](auto &&w) { w << byte (0x76); })));
         EXPECT_NO_THROW ((write<MD5> ([](auto &&w) { w << byte (0x76) << byte (0x01); })));
-        EXPECT_NO_THROW ((write<MD5> ([](auto &&w) { w << byte (0x76) << uint32_little (12); })));
+        EXPECT_NO_THROW ((write<MD5> ([](auto &&w) { w << byte (0x76) << data::uint32_little (12); })));
 
     }
 }
@@ -42,13 +42,13 @@ namespace crypto::MAC {
         EXPECT_NO_THROW (write<HMAC<hash::MD5>> (key));
         EXPECT_NO_THROW ((write<HMAC<hash::MD5>> (key, byte (0x76))));
         EXPECT_NO_THROW ((write<HMAC<hash::MD5>> (key, byte (0x76), byte (0x01))));
-        EXPECT_NO_THROW ((write<HMAC<hash::MD5>> (key, byte (0x76), uint32_little (12))));
+        EXPECT_NO_THROW ((write<HMAC<hash::MD5>> (key, byte (0x76), data::uint32_little (12))));
 
         // write to bytes with function
         EXPECT_NO_THROW (write<writer<HMAC<hash::MD5>>> (key, [](auto &&w) {}));
         EXPECT_NO_THROW ((write<writer<HMAC<hash::MD5>>> (key, [](auto &&w) { w << byte (0x76); })));
         EXPECT_NO_THROW ((write<writer<HMAC<hash::MD5>>> (key, [](auto &&w) { w << byte (0x76) << byte (0x01); })));
-        EXPECT_NO_THROW ((write<writer<HMAC<hash::MD5>>> (key, [](auto &&w) { w << byte (0x76) << uint32_little (12); })));
+        EXPECT_NO_THROW ((write<writer<HMAC<hash::MD5>>> (key, [](auto &&w) { w << byte (0x76) << data::uint32_little (12); })));
 
     }
 }

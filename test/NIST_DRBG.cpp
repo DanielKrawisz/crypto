@@ -11,6 +11,8 @@
 
 namespace crypto {
 
+    using data::hex_string;
+
     template <typename R>
     void test_instantiate_and_reseed () {
 
@@ -86,8 +88,8 @@ namespace crypto {
 
             bytes returned (Returned);
 
-            read_bytestring<byte> (&DRBG::generate, drbg, read_size {returned.size ()}, bytes (AdditionalInput1));
-            bytes generated = read_bytestring<byte> (&DRBG::generate, drbg, read_size {returned.size ()}, bytes (AdditionalInput2));
+            read_bytestring<byte> (&DRBG::generate, drbg, data::read_size {returned.size ()}, bytes (AdditionalInput1));
+            bytes generated = read_bytestring<byte> (&DRBG::generate, drbg, data::read_size {returned.size ()}, bytes (AdditionalInput2));
 
             EXPECT_EQ (generated, returned) << "Expected to generate " << returned << " but got " << generated ;
         }
@@ -110,8 +112,8 @@ namespace crypto {
 
             bytes returned (Returned);
 
-            read_bytestring<byte> (&DRBG::generate, drbg, read_size {returned.size ()}, bytes (AdditionalInput1));
-            auto generated = read_bytestring<byte> (&DRBG::generate, drbg, read_size {returned.size ()}, bytes (AdditionalInput2));
+            read_bytestring<byte> (&DRBG::generate, drbg, data::read_size {returned.size ()}, bytes (AdditionalInput1));
+            auto generated = read_bytestring<byte> (&DRBG::generate, drbg, data::read_size {returned.size ()}, bytes (AdditionalInput2));
 
             EXPECT_EQ (generated, returned) << "Expected to generate " << returned << " but got " << generated ;
         }
@@ -552,8 +554,8 @@ namespace crypto {
 
             bytes returned (Returned);
 
-            read_bytestring<byte> (&DRBG::generate, drbg, read_size {returned.size ()}, bytes (AdditionalInput1));
-            auto generated = read_bytestring<byte> (&DRBG::generate, drbg, read_size {returned.size ()}, bytes (AdditionalInput2));
+            read_bytestring<byte> (&DRBG::generate, drbg, data::read_size {returned.size ()}, bytes (AdditionalInput1));
+            auto generated = read_bytestring<byte> (&DRBG::generate, drbg, data::read_size {returned.size ()}, bytes (AdditionalInput2));
 
             EXPECT_EQ (generated, returned) << "Expected to generate " << returned << " but got " << generated ;
         }
@@ -577,8 +579,8 @@ namespace crypto {
 
             bytes returned (Returned);
 
-            read_bytestring<byte> (&DRBG::generate, drbg, read_size {returned.size ()}, bytes (AdditionalInput1));
-            auto generated = read_bytestring<byte> (&DRBG::generate, drbg, read_size {returned.size ()}, bytes (AdditionalInput2));
+            read_bytestring<byte> (&DRBG::generate, drbg, data::read_size {returned.size ()}, bytes (AdditionalInput1));
+            auto generated = read_bytestring<byte> (&DRBG::generate, drbg, data::read_size {returned.size ()}, bytes (AdditionalInput2));
 
             EXPECT_EQ (generated, returned) << "Expected to generate " << returned << " but got " << generated ;
         }

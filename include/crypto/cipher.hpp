@@ -211,7 +211,27 @@
  * ===============================================================================
  */
 namespace crypto {
-    using namespace data;
+    using data::size_type;
+    using data::byte_array;
+    using data::array;
+    using data::byte;
+    using data::slice;
+    using data::byte_slice;
+    using data::endian;
+
+    using data::exception;
+
+    using data::cross;
+    using data::bytestring;
+    using data::bytes;
+
+    using data::uint32;
+    using data::uint32_big;
+
+    using data::Serializable;
+
+    namespace math = data::math;
+    namespace encoding = data::encoding;
 }
 
 namespace crypto::cipher {

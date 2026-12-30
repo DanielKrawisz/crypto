@@ -6,10 +6,10 @@
 
 #include <crypto/hash/CRC.hpp>
 
-namespace crypto {
+namespace data {
 
     TEST (Hash, CRC32) {
-        EXPECT_EQ (CRC32 (""), uint32_little {0});
+        EXPECT_EQ (CRC32 (""), uint32_little (0));
         EXPECT_EQ (CRC32 ("123456789"), uint32_little {0xCBF43926});
     }
 

@@ -35,8 +35,14 @@
 // are validated before being used to derive a shared secret.
 
 namespace crypto {
+    using data::uint1536;
+    using data::uint2048;
+    using data::uint3072;
+    using data::uint4096;
+    using data::uint6144;
+    using data::uint8192;
+
     using namespace data::crypto;
-    using namespace data;
 
     // standard primes for prime field diffie helman.
     namespace rfc3526 {

@@ -11,6 +11,9 @@
 
 namespace crypto {
 
+    using data::reader;
+    using data::writer;
+
     template <hash::Engine H>
     struct HKDF : reader<byte> {
         using PRK = cipher::symmetric_key<H::DigestSize>;
@@ -48,7 +51,7 @@ namespace crypto {
             It {Result.begin (), Result.end ()} {}
 
         bytestring<byte> Result;
-        iterator_reader<bytestring<byte>::iterator> It;
+        data::iterator_reader<bytestring<byte>::iterator> It;
 
         void read (byte *b, size_type size) final override {
             It.read (b, size);
@@ -76,7 +79,7 @@ namespace crypto {
             throw std::invalid_argument ("HKDF output too large");
 
         bytestring<byte> result; {
-            lazy_bytes_writer writer {result};
+            data::lazy_bytes_writer writer {result};
 
             std::vector<byte> previous;
             size_type written = 0;
@@ -84,7 +87,7 @@ namespace crypto {
             for (byte counter = 1; written < length; ++counter) {
                 bytestring<byte> input;
                 {
-                    lazy_bytes_writer input_writer {input};
+                    data::lazy_bytes_writer input_writer {input};
                     input_writer.write (previous.data (), previous.size ());
                     input_writer << info << counter;
                 }

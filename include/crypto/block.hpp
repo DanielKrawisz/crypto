@@ -181,7 +181,7 @@ namespace crypto {
         bytes ciphertext;
 
         {
-            lazy_bytes_writer lazy {ciphertext};
+            data::lazy_bytes_writer lazy {ciphertext};
             cipher::writer<cipher::encryption, block_cipher<Cipher, Mode, mode_params...>, key_size> cryptor {*this, k, lazy};
             cryptor << plaintext;
         } //result is written to here.
@@ -197,7 +197,7 @@ namespace crypto {
 
         bytes plaintext;
         {
-            lazy_bytes_writer lazy {plaintext};
+            data::lazy_bytes_writer lazy {plaintext};
             cipher::block::writer<Cipher, mode_state<Mode, Cipher::BlockSize, v...>, key_size, cipher::decryption>
             cryptor {*this, k, lazy};
             cryptor << ciphertext;

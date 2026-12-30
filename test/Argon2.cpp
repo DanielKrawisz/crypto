@@ -5,7 +5,12 @@
 #include <gtest/gtest.h>
 #include <crypto/hash/Argon2.hpp>
 
+#include <data/bytes.hpp>
+
 namespace crypto {
+
+    using data::bytes;
+    namespace encoding = data::encoding;
 
     // from RFC 9106
     TEST (Internal, Argon2) {

@@ -24,7 +24,7 @@ namespace crypto::ECIES {
             key MAC;
         };
 
-        using derive = function<keys (const point &)>;
+        using derive = data::function<keys (const point &)>;
 
         base (derive);
 

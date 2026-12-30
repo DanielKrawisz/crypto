@@ -7,13 +7,15 @@
 
 namespace crypto {
 
+    //using data::list;
+
     void MD5_test_case (std::string test, string expected) {
 
         EXPECT_EQ (crypto::MD5 (test), hash::digest<16> {expected});
         EXPECT_EQ (hash::calculate<crypto::hash::MD5> (test), hash::digest<16> {expected});
         EXPECT_EQ (hash::calculate<hash::writer<crypto::hash::MD5>> (test), hash::digest<16> {expected});
 
-        hash::digest<16> result = build_with<hash::digest<16>, hash::writer<crypto::hash::MD5>> ([&test] (auto &w) {
+        hash::digest<16> result = data::build_with<hash::digest<16>, hash::writer<crypto::hash::MD5>> ([&test] (auto &w) {
             w << test;
         });
 

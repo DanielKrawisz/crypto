@@ -15,7 +15,7 @@ namespace crypto {
 
     struct secp192k1 {
 
-        using scalar = uint192;
+        using scalar = data::uint192;
 
         // the field
         using coord = math::prime_field<scalar {"0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFEE37"}>;
@@ -46,7 +46,7 @@ namespace crypto {
 
     struct secp192r1 {
 
-        using scalar = uint192;
+        using scalar = data::uint192;
 
         // the field
         using coord = math::prime_field<scalar {"0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFFFFFFFFFFFF"}>;
@@ -78,10 +78,10 @@ namespace crypto {
 
     struct secp224k1 {
 
-        using scalar = uint256;
+        using scalar = data::uint256;
 
         // the field
-        using coord = math::prime_field<uint224 {"0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFE56D"}>;
+        using coord = math::prime_field<data::uint224 {"0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFE56D"}>;
 
         // the curve
         constexpr static const math::algebra::Weierstrass<coord, scalar> curve {
@@ -109,7 +109,7 @@ namespace crypto {
 
     struct secp224r1 {
 
-        using scalar = uint224;
+        using scalar = data::uint224;
 
         // the field
         using coord = math::prime_field<scalar {"0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF000000000000000000000001"}>;
@@ -141,7 +141,7 @@ namespace crypto {
 
     struct secp256k1 {
 
-        using scalar = uint256;
+        using scalar = data::uint256;
 
         // the field
         using coord = math::prime_field<scalar {"0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFC2F"}>;
@@ -172,7 +172,7 @@ namespace crypto {
 
     struct secp256r1 {
 
-        using scalar = uint256;
+        using scalar = data::uint256;
 
         // the field
         using coord = math::prime_field<scalar {"0xFFFFFFFF00000001000000000000000000000000FFFFFFFFFFFFFFFFFFFFFFFF"}>;
@@ -204,7 +204,7 @@ namespace crypto {
 
     struct secp384r1 {
 
-        using scalar = uint384;
+        using scalar = data::uint384;
 
         // the field
         using coord = math::prime_field<scalar {"0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFFFF0000000000000000FFFFFFFF"}>;
@@ -236,7 +236,7 @@ namespace crypto {
 
     struct secp521r1 {
 
-        using scalar = uint544;
+        using scalar = data::uint544;
 
         // the field
         using coord = math::prime_field<scalar {"0x000001FF"

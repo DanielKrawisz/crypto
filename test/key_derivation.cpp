@@ -15,6 +15,8 @@
 
 namespace crypto::cipher {
 
+    namespace encoding = data::encoding;
+
     // from RFC 6070 and https://github.com/brycx/Test-Vector-Generation/blob/master/PBKDF2/pbkdf2-hmac-sha2-test-vectors.md
     TEST (KeyDerivation, PKCS5_PBKDF2_HMAC) {
 

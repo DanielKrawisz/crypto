@@ -232,7 +232,7 @@ namespace crypto::cipher::block {
         requires Cipher<cipher, key_size> && (block_size == cipher::BlockSize)
         void encrypt (block_out o, const symmetric_key<key_size> &key, block_in i) {
             byte_array<block_size> xored;
-            arithmetic::bit_xor<byte> (xored.begin (), xored.end (), i.data (), State.data ());
+            data::arithmetic::bit_xor<byte> (xored.begin (), xored.end (), i.data (), State.data ());
             cipher::encrypt (o, key, xored);
             std::copy (o.begin (), o.end (), State.begin ());
         }
@@ -241,7 +241,7 @@ namespace crypto::cipher::block {
         requires Cipher<cipher, key_size> && (block_size == cipher::BlockSize)
         void decrypt (block_out o, const symmetric_key<key_size> &key, block_in i) {
             cipher::decrypt (o, key, i);
-            arithmetic::bit_xor<byte> (o.begin (), o.end (), o.data (), State.data ());
+            data::arithmetic::bit_xor<byte> (o.begin (), o.end (), o.data (), State.data ());
             std::copy (i.begin (), i.end (), State.begin ());
         }
     };

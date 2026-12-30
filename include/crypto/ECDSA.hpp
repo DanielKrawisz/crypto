@@ -8,6 +8,8 @@
 
 namespace crypto {
 
+    using data::uint32;
+
     template <auto curve, auto gen, auto order, uint32 cofactor> struct ECDSA : elliptic_curve<curve, gen, order, cofactor> {
         using factor = elliptic_curve<curve, gen, order, cofactor>::factor;
         using secret = elliptic_curve<curve, gen, order, cofactor>::factor;

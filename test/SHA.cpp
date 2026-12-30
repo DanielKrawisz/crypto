@@ -37,7 +37,7 @@ namespace crypto {
     TEST (Hash, SHA) {
 
         // from https://www.di-mgt.com.au/sha_testvectors.html
-        for (const auto &test_case : list<SHA_test_case> {
+        for (const auto &test_case : data::list<SHA_test_case> {
             {"abc",
                 "a9993e364706816aba3e25717850c26c9cd0d89d",
                 "23097d223405d8228642a477bda255b32aadbce4bda0b3f7e36c9da7",

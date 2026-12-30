@@ -20,6 +20,10 @@
 
 namespace crypto {
 
+    using data::tuple;
+    using data::uint32_little;
+    using data::list;
+
     // we don't test that things actually work, merely that all the functions are implemented and no errors are thrown.
 
     template <size_type... X> struct keys : tuple<cipher::symmetric_key<X>...> {
@@ -1020,7 +1024,7 @@ namespace crypto::cipher::block {
         using encryptor = crypto::cipher::writer<encryption, algorithm, key_size>;
         using decryptor = crypto::cipher::reader<decryption, algorithm, key_size>;
 
-        bytes encrypted = build_with<bytes, lazy_bytes_writer> ([&] (auto &&w) {
+        bytes encrypted = data::write<bytes> ([&] (auto &&w) {
             for (const typical_message &m : msgs) {
                 initialization_vector<cipher::BlockSize> iv {};
                 iv_generator >> iv;
@@ -1030,7 +1034,7 @@ namespace crypto::cipher::block {
             }
         });
 
-        iterator_reader r {encrypted.begin (), encrypted.end ()};
+        data::iterator_reader r {encrypted.begin (), encrypted.end ()};
 
         for (const typical_message &m : msgs) {
             initialization_vector<cipher::BlockSize> iv {};
@@ -1169,8 +1173,8 @@ namespace crypto::cipher {
         else {
 
             auto key = std::get<key_index> (k);
-            using cipher = typename meta::get_type<cipher_index, cph...>::type;
-            constexpr static const size_type iv_size = meta::get_value<cipher_index, iv_sizes...>::value;
+            using cipher = typename data::meta::get_type<cipher_index, cph...>::type;
+            constexpr static const size_type iv_size = data::meta::get_value<cipher_index, iv_sizes...>::value;
 
             byte_array<iv_size> iv;
             std::copy (IV1.begin (), IV1.begin () + iv_size, iv.begin ());

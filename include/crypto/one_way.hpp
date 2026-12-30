@@ -7,8 +7,14 @@
 #include <data/random.hpp>
 #include <data/function.hpp>
 
+namespace crypto::random {
+    using namespace data::random;
+}
+
 namespace crypto {
-    using namespace data;
+
+    using data::byte;
+    using data::Same;
     
     enum class security : byte {
         none = 0,

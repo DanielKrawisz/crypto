@@ -4,7 +4,7 @@
 
 #pragma once
 
-#include <data/bytes.hpp>
+#include <data/array.hpp>
 #include <openssl/core_names.h>
 #include <openssl/kdf.h>
 #include <openssl/params.h>
@@ -12,7 +12,12 @@
 
 // a password hashing functions.
 namespace crypto {
-    using namespace data;
+
+    using data::size_type;
+    using data::byte_array;
+    using data::byte_slice;
+
+    using data::uint32;
 
     enum argon_type {d, i, id};
 

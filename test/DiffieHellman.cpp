@@ -27,7 +27,7 @@ namespace crypto {
 
     TYPED_TEST_SUITE (Diffie_Hellman_Test, Diffie_Hellman_Types);
 
-    random::std_random<std::default_random_engine> r_DH {506};
+    data::random::std_random<std::default_random_engine> r_DH {506};
 
     TYPED_TEST (Diffie_Hellman_Test, SharedSecret) {
         using DH = typename TestFixture::diffie_hellman;

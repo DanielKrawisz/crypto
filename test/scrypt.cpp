@@ -2,11 +2,15 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
+#include <data/bytes.hpp>
 #include <gtest/gtest.h>
 #include <data/string.hpp>
 #include <crypto/hash/scrypt.hpp>
 
 namespace crypto {
+    using data::bytes;
+
+    namespace encoding = data::encoding;
 
     TEST (Internal, Scrypt) {
 

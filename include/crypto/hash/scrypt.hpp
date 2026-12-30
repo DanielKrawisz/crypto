@@ -4,12 +4,17 @@
 
 #pragma once
 
-#include <data/bytes.hpp>
+#include <data/array.hpp>
 #include <cryptopp/scrypt.h>
 
 // a password hashing functions.
 namespace crypto {
-    using namespace data;
+
+    using data::size_type;
+    using data::byte_array;
+    using data::byte_slice;
+
+    using data::uint64;
 
     // this is the only function in this file that is actually supported currently. The rest are for a future update.
     template <size_type output_size>

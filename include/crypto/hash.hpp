@@ -32,6 +32,16 @@ namespace data {
 
 namespace crypto {
 
+    using data::byte_slice;
+    using data::string_view;
+    using data::size_type;
+    using data::exception;
+    using data::byte;
+    using data::bytes;
+    using data::string;
+
+    namespace encoding = data::encoding;
+
     // SHA1 is depricated as a cryptographic hash function but  still
     // standard and still useful for non-cryptographic purposes things.
     // SHA1 is not depricated for use with Hash_DRBG.

@@ -46,7 +46,7 @@ namespace crypto::cipher::block {
                 // all padding digits must be equal to last.
                 if (last == 0) throw invalid_padding {};
                 if (last > bb.size ()) throw invalid_padding {};
-                for (int i = bb.size () - 2; i >= int64 (bb.size () - last); i--) if (bb[i] != last) throw invalid_padding {};
+                for (int i = bb.size () - 2; i >= data::int64 (bb.size () - last); i--) if (bb[i] != last) throw invalid_padding {};
                 return take (bb, bb.size () - last);
             }
 
