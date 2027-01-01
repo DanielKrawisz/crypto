@@ -738,7 +738,7 @@ namespace crypto::cipher {
     };
 
     data::writer<byte> inline &operator << (data::writer<byte> &w, const typical_message &m) {
-        return w << Magic << uint32_little {static_cast<uint32> (m.size ())} << bytes (m);
+        return w << Magic << uint32_little (static_cast<uint32> (m.size ())) << bytes (m);
     }
 
     data::reader<byte> inline &operator >> (data::reader<byte> &r, typical_message &m) {

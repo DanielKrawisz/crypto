@@ -14,7 +14,7 @@ namespace crypto {
     
     TEST (SecretShareTest, TestSecretShare) {
         
-        crypto::NIST::HMAC_DRBG<crypto::hash::SHA2_256> random {bytes (string ("atehulak,rc.TjmleoTHReseSRCjt")), uint32_big {302}, bytes {}};
+        crypto::NIST::HMAC_DRBG<crypto::hash::SHA2_256> random {bytes (string ("atehulak,rc.TjmleoTHReseSRCjt")), uint32_big (302), bytes {}};
         
         for (byte total = 1; total <= 5; total++) for (byte threshold = 1; threshold <= total; threshold++) {
 

@@ -588,8 +588,8 @@ namespace crypto::NIST {
             while (true) {
 
                 auto bcc = hash::write<BCC_writer> (i, zeros,
-                    uint32_big {static_cast<uint32> (input.size ())},
-                    uint32_big {static_cast<uint32> (CTR::SeedLength)}, input);
+                    uint32_big (static_cast<uint32> (input.size ())),
+                    uint32_big (static_cast<uint32> (CTR::SeedLength)), input);
 
                 size_type bytes_to_copy = remaining > C::BlockSize ? C::BlockSize : remaining;
                 std::copy (bcc.begin (), bcc.begin () + bytes_to_copy, temp);
